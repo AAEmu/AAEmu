@@ -53,6 +53,7 @@ public class Skill
     /// Multiplier that can be added as an additional modifier to casting times
     /// </summary>
     public float CastTimeMultiplier { get; set; } = 1f;
+    public bool IsProc { get; set; }   // cast by an item proc: its damage rolls no procs
 
     /// <summary>Counter for auto-attack animation cycling (incremented each attack)</summary>
     public int AutoAttackIndex { get; set; }
