@@ -63,6 +63,7 @@ public class ItemManager(ISkillManager skillManager, IItemIdManager itemIdManage
     private Dictionary<uint, uint> _wearableItemLookConverts;
 
     private Dictionary<uint, ItemProcTemplate> _itemProcTemplates;
+    private Dictionary<uint, List<uint>> _itemProcBindings;   // item template id -> proc ids
     private Dictionary<ArmorType, Dictionary<ItemGrade, ArmorGradeBuff>> _armorGradeBuffs;
     private Dictionary<uint, EquipItemSet> _equipItemSets;
     private Dictionary<uint, uint> _defaultDyeIds;
@@ -342,6 +343,12 @@ public class ItemManager(ISkillManager skillManager, IItemIdManager itemIdManage
         return _itemProcTemplates.GetValueOrDefault(templateId);
     }
 
+    // procs bound to an item template (item_proc_bindings)
+    public List<uint> GetItemProcIds(uint itemTemplateId)
+    {
+        return _itemProcBindings.GetValueOrDefault(itemTemplateId) ?? [];
+    }
+
     public List<BonusTemplate> GetUnitModifiers(uint itemId)
     {
         if (_itemUnitModifiers.TryGetValue(itemId, out var modifiers))
@@ -446,6 +453,7 @@ public class ItemManager(ISkillManager skillManager, IItemIdManager itemIdManage
         */
         _itemDoodadTemplates = [];
         _itemProcTemplates = [];
+        _itemProcBindings = [];
         _armorGradeBuffs = [];
         _itemUnitModifiers = [];
         _equipItemSets = [];
@@ -773,6 +781,25 @@ public class ItemManager(ISkillManager skillManager, IItemIdManager itemIdManage
 
                         if (bonus.BuffId != 0 || bonus.ItemProcId != 0)
                             _equipItemSets[id].Bonuses.Add(bonus);
+                    }
+                }
+            }
+
+            using (var command = connection.CreateCommand())
+            {
+                // load item_proc_bindings (upstream never read it, so item procs never existed)
+                command.CommandText = "SELECT * FROM item_proc_bindings";
+                command.Prepare();
+                using (var reader = new SQLiteWrapperReader(command.ExecuteReader()))
+                {
+                    while (reader.Read())
+                    {
+                        var itemId = reader.GetUInt32("item_id");
+                        var procId = reader.GetUInt32("proc_id");
+                        if (!_itemProcBindings.TryGetValue(itemId, out var list))
+                            _itemProcBindings[itemId] = list = [];
+                        if (!list.Contains(procId))
+                            list.Add(procId);
                     }
                 }
             }
