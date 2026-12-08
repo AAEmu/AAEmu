@@ -34,6 +34,7 @@ public class SkillManager(IAnimationManager animationManager, IPlotManager plotM
     private Dictionary<uint, BuffTemplate> _buffs;
     private Dictionary<uint, List<uint>> _buffTags;
     private Dictionary<uint, List<uint>> _taggedBuffs;
+    private Dictionary<uint, HashSet<uint>> _buffBreakers; // buff_breakers: buffId -> tags that break it
     private Dictionary<uint, List<uint>> _skillTags;
     private Dictionary<uint, List<uint>> _taggedSkills;
     private Dictionary<uint, List<SkillModifier>> _skillModifiers;
@@ -159,6 +160,12 @@ public class SkillManager(IAnimationManager animationManager, IPlotManager plotM
     public List<uint> GetBuffTags(uint buffId)
     {
         return _buffTags.TryGetValue(buffId, out var tags) ? tags : [];
+    }
+
+    // buff_breakers: true when a new buff carrying tagId must remove buffId (buff_breakers table)
+    public bool IsBuffBrokenByTag(uint buffId, uint tagId)
+    {
+        return _buffBreakers != null && _buffBreakers.TryGetValue(buffId, out var tags) && tags.Contains(tagId);
     }
 
     public List<uint> GetBuffsByTagId(uint tagId)
@@ -303,6 +310,7 @@ public class SkillManager(IAnimationManager animationManager, IPlotManager plotM
 
         _buffTags = [];
         _taggedBuffs = [];
+        _buffBreakers = []; // buff_breakers
         _skillModifiers = [];
         _skillTags = [];
         _taggedSkills = [];
@@ -1644,6 +1652,26 @@ public class SkillManager(IAnimationManager animationManager, IPlotManager plotM
                         if (!_taggedBuffs.ContainsKey(tagId))
                             _taggedBuffs.Add(tagId, []);
                         _taggedBuffs[tagId].Add(buffId);
+                    }
+                }
+            }
+
+            // buff_breakers: the client table was never read. Each row says buff_id is removed
+            // when its owner receives a buff tagged buff_tag_id (e.g. gliders and bard songs end on stun/sleep/root).
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = "SELECT * FROM buff_breakers";
+                command.Prepare();
+                using (var reader = new SQLiteWrapperReader(command.ExecuteReader()))
+                {
+                    while (reader.Read())
+                    {
+                        var buffId = reader.GetUInt32("buff_id");
+                        var tagId = reader.GetUInt32("buff_tag_id");
+
+                        if (!_buffBreakers.ContainsKey(buffId))
+                            _buffBreakers.Add(buffId, []);
+                        _buffBreakers[buffId].Add(tagId);
                     }
                 }
             }
