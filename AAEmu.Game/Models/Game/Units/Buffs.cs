@@ -500,9 +500,33 @@ public class Buffs : IBuffs
                 }
             }
         }
+        BreakBuffsByTags(buff); // buff_breakers
         if (finalToleranceBuffId > 0)
         {
             AddBuff(new Buff(buff.Owner, buff.Caster, buff.SkillCaster, SkillManager.Instance.GetBuffTemplate(finalToleranceBuffId), buff.Skill, DateTime.UtcNow));
+        }
+    }
+
+    // buff_breakers: after a buff is applied, end the owner's other buffs that the
+    // buff_breakers table says are broken by one of the new buff's tags (e.g. a stun ends gliding or a bard song).
+    private void BreakBuffsByTags(Buff newBuff)
+    {
+        var tags = SkillManager.Instance.GetBuffTags(newBuff.Template.Id);
+        if (tags.Count == 0)
+            return;
+
+        Buff[] effects;
+        lock (_lock)
+        {
+            effects = _effects.ToArray();
+        }
+
+        foreach (var e in effects)
+        {
+            if (e == null || e == newBuff || e.Template == null || e.Template.Id == newBuff.Template.Id || e.IsEnded())
+                continue;
+            if (tags.Any(tagId => SkillManager.Instance.IsBuffBrokenByTag(e.Template.Id, tagId)))
+                e.Exit();
         }
     }
 
