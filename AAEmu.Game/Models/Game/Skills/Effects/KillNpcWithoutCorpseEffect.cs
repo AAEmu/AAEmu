@@ -1,6 +1,8 @@
-﻿using AAEmu.Game.Core.Managers.World;
+﻿using AAEmu.Game.Core.Managers; // QuestManager for the hunt credit below
+using AAEmu.Game.Core.Managers.World;
 using AAEmu.Game.Core.Packets;
 using AAEmu.Game.Models.Game.Char;
+using AAEmu.Game.Models.Game.Items.Containers; // LootingContainer.MaxLootingRange
 using AAEmu.Game.Models.Game.NPChar;
 using AAEmu.Game.Models.Game.Skills.Templates;
 using AAEmu.Game.Models.Game.Units;
@@ -35,6 +37,18 @@ public class KillNpcWithoutCorpseEffect : EffectTemplate
             if (caster is Npc thisNpc)
                 npcs.Add(thisNpc);
             if (npcs == null) { return; }
+            // a kill without corpse (not a vanish) still counts as a kill for quest hunt objectives.
+            // Nymph Queen Lympheroda (9385) leaves this way at 50% health (skill 16308, buff 2680) and quest 2008 needs her
+            // hunted (QuestActObjMonsterHunt 535), so credit the players who damaged her (the Tag Share contributor list of Npc.DoDie).
+            // Only the NPC really removed here gets credit: it must be the effect's target, have the effect's template and a
+            // spawner (RemoveEffectsAndDelete does nothing without one). This keeps stand-in NPCs from GetNpcByTemplateId and
+            // buffs with one trigger per template (2647) from giving false or double credit.
+            if (caster is Npc killedNpc && !killedNpc.IsDead && killedNpc.TemplateId == NpcId && killedNpc.Spawner != null &&
+                target?.ObjId == killedNpc.ObjId)
+            {
+                foreach (var contributor in killedNpc.CharacterTagging.GetAllContributors(LootingContainer.MaxLootingRange))
+                    QuestManager.Instance.DoOnMonsterHuntEvents(contributor, killedNpc);
+            }
             foreach (var npc in npcs.Where(npc => npc.TemplateId == NpcId))
             {
                 RemoveEffectsAndDelete((Unit)caster);
