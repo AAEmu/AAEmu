@@ -267,6 +267,15 @@ public partial class Quest : PacketMarshaler
     {
         if (component.SkillId > 0)
         {
+            // some quest_components reference a skill that is not in the skills table
+            // (2474 -> 20315, also 25, 1033, 1245, 1933, 3465). Using it threw a NullReferenceException inside the quest
+            // evaluation, so the step never advanced and the client stayed stuck in the NPC dialogue. Skip it instead.
+            if (_skillManager.GetSkillTemplate(component.SkillId) == null)
+            {
+                Logger.Warn($"Quest {TemplateId}, component {component.Id} uses skill {component.SkillId} that does not exist, skipping it");
+                return;
+            }
+
             if (component.SkillSelf)
             {
                 Owner.UseSkill(component.SkillId, Owner);
