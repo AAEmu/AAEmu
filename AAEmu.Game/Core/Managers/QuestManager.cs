@@ -163,7 +163,16 @@ public partial class QuestManager(ITaskManager taskManager, IZoneManager zoneMan
                 var quest = EvaluationQueue.Dequeue();
                 quest.StartingEvaluation();
                 Logger.Info($"DoQueuedEvaluations, {quest.Owner.Name} ({quest.Owner.Id}), Quest {quest.TemplateId}");
-                var currentResult = quest.RunCurrentStep();
+                // one quest throwing here left the rest of the queue un-run, and EnqueueEvaluation
+                // only schedules a new run when the queue is empty, so quest evaluation could stall for every player. Log and go on.
+                try
+                {
+                    var currentResult = quest.RunCurrentStep();
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error(ex, $"DoQueuedEvaluations failed for {quest.Owner?.Name} ({quest.Owner?.Id}), Quest {quest.TemplateId}");
+                }
             }
         }
     }
