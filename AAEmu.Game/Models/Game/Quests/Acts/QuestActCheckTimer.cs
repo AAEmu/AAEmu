@@ -92,6 +92,9 @@ public class QuestActCheckTimer(QuestComponentTemplate parentComponent) : QuestA
     {
         if (questAct.Id != ActId)
             return;
+        // the event fires for every timed quest of the player; only fail the quest whose timer ran out
+        if (args.QuestId != questAct.QuestComponent.Parent.Parent.TemplateId)
+            return;
 
         Logger.Debug($"{QuestActTemplateName}({DetailId}).OnTimerExpired Quest {args.QuestId}, Owner {questAct.QuestComponent.Parent.Parent.Owner.Name} ({questAct.QuestComponent.Parent.Parent.Owner.Id})");
 
@@ -109,6 +112,10 @@ public class QuestActCheckTimer(QuestComponentTemplate parentComponent) : QuestA
     public override void OnQuestStepChanged(QuestAct questAct, object sender, OnQuestStepChangedArgs args)
     {
         if (questAct.Id != ActId)
+            return;
+        // the event fires for step changes of all the player's quests; another quest reaching
+        // Ready/Reward used to remove this quest's timer (e.g. the 90 s timer of Tofu Delivery 5442)
+        if (args.QuestId != questAct.QuestComponent.Parent.Parent.TemplateId)
             return;
 
         Logger.Debug($"{QuestActTemplateName}({DetailId}).OnTimerExpired Quest {questAct.QuestComponent.Parent.Parent.TemplateId}, Owner {questAct.QuestComponent.Parent.Parent.Owner.Name} ({questAct.QuestComponent.Parent.Parent.Owner.Id})");
