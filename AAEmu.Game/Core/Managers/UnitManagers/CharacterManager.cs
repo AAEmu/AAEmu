@@ -591,6 +591,12 @@ public class CharacterManager(
 
         if (character.SaveDirectlyToDatabase())
         {
+            // Character.Save() only writes the characters row; the starting gear and
+            // the body-part items (face, hair, ... in slots 19-25) are only written by the periodic SaveManager.
+            // If the server stopped before the next auto-save, the character came back without model and items.
+            // Run a full save now so the new character's items reach the DB right after the character row.
+            if (!SaveManager.Instance.DoSave())
+                Logger.Warn($"Immediate save after creating character {character.Id} - {character.Name} did not complete, items will be saved by the next auto-save");
             connection.Characters.Add(character.Id, character);
             connection.SendPacket(new SCCreateCharacterResponsePacket(character));
         }
