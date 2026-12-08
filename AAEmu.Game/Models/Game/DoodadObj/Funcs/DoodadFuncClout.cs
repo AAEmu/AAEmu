@@ -79,7 +79,11 @@ public class DoodadFuncClout : DoodadPhaseFuncTemplate
 
             // Создаем и назначаем новую задачу
             // Create and assign a new task
-            owner.FuncTask = new DoodadFuncCloutTask(areaTrigger.Caster, areaTrigger.Owner, 0, NextPhase, areaTrigger);
+            // general Clout fix found while tracing gh#1269 (not the cause of that report).
+            // The task must move THIS doodad (owner) to NextPhase, not areaTrigger.Owner. With UseOriginSource,
+            // areaTrigger.Owner is the first doodad found near the player, so when another doodad is closer it got this
+            // template's next phase (or was deleted when NextPhase == -1) and this doodad stayed in its phase.
+            owner.FuncTask = new DoodadFuncCloutTask(areaTrigger.Caster, owner, 0, NextPhase, areaTrigger);
             TaskManager.Instance.Schedule(owner.FuncTask, TimeSpan.FromMilliseconds(Duration));
         }
         //owner.OverridePhase = NextPhase; // Since phases trigger all at once let the doodad know its okay to stop here if the roll succeeded
