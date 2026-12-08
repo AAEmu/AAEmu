@@ -50,7 +50,10 @@ public class CSSelectCharacterPacket() : GamePacket(CSOffsets.CSSelectCharacterP
             if (mySlave != null)
             {
                 Logger.Warn($"{Connection.ActiveChar.Name}: Abort the task of disabling vehicles");
-                mySlave.CancelTokenSource.Cancel();
+                // a vehicle that kept trade packs stays in the world after a normal logout
+                // (SlaveManager.Delete refuses), but only the hard-disconnect path creates CancelTokenSource. Coming back
+                // to that character then threw a NullReferenceException here and broke entering the world.
+                mySlave.CancelTokenSource?.Cancel();
             }
 
             Connection.ActiveChar.Simulation = new Simulation(character);
