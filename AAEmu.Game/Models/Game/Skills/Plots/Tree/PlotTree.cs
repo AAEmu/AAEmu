@@ -81,6 +81,13 @@ public class PlotTree(uint plotId)
                     if (item.targetInfo.Target == null)
                         continue;
 
+                    // effects are queued and only run on a delay or at the end of the plot, so a
+                    // Variable condition was checked before the SetVariable effects of earlier events had run (always 0).
+                    // Fortuna Die (skill 24353, plot 1368) rolls var[1]=1..6 then checks it, so it only removed the old buff.
+                    // Run the queued effects first, in order, when this event reads a plot variable.
+                    if (executeQueue.Count > 0 && node.Event.Conditions.Any(c => c.Condition.Kind == PlotConditionType.Variable))
+                        FlushExecutionQueue(executeQueue, state);
+
                     var condition = node.CheckConditions(state, item.targetInfo);
 
                     if (condition)
