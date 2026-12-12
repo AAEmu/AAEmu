@@ -1,4 +1,5 @@
 ﻿using AAEmu.Game.GameData;
+using AAEmu.Game.Models.Game.Quests.Acts; // QuestActConAutoComplete check
 using AAEmu.Game.Models.Game.Quests.Static;
 using AAEmu.Game.Models.Game.Units;
 
@@ -59,6 +60,12 @@ public class QuestStep(QuestComponentKind step, Quest parent)
 
         var componentsOrCheck = Parent.Template.Selective && ThisStep == QuestComponentKind.Progress;
 
+        // LetItDone quests that have no Ready (report) step and an AutoComplete act in
+        // their Reward step (3419, 4967, also 1086) have no report act to push them forward, so they stayed in Progress
+        // forever while the client already showed them as complete. These may finish by themselves (like the Score
+        // HackFix in Quest.RunCurrentStep already did for 1086).
+        var letItDoneAutoComplete = ThisStep == QuestComponentKind.Progress && Parent.Template.LetItDone && HasAutoCompleteWithoutReadyStep();
+
         if (componentsOrCheck)
         {
             // Require only one of the components to be true in the progress step is quest has selective flag
@@ -115,7 +122,8 @@ public class QuestStep(QuestComponentKind step, Quest parent)
         {
             // Validate using combined from all components
             var objectiveStatus = Parent.GetQuestObjectiveStatus();
-            res = objectiveStatus >= QuestObjectiveStatus.Overachieved;
+            // auto-complete LetItDone quests finish at 100%, there is no NPC to report to
+            res = objectiveStatus >= (letItDoneAutoComplete ? QuestObjectiveStatus.QuestComplete : QuestObjectiveStatus.Overachieved);
             Parent.Status = objectiveStatus >= QuestObjectiveStatus.QuestComplete
                 ? QuestStatus.Ready
                 : QuestStatus.Progress;
@@ -125,10 +133,25 @@ public class QuestStep(QuestComponentKind step, Quest parent)
         res &= Parent.DistributeRewards(true);
 
         // LetItBeDone type of quests, are always forced forward using the Report Acts
-        if (ThisStep == QuestComponentKind.Progress && Parent.Template.LetItDone)
+        // ...except the ones that have no Report Acts at all (see letItDoneAutoComplete)
+        if (ThisStep == QuestComponentKind.Progress && Parent.Template.LetItDone && !letItDoneAutoComplete)
             res = false;
 
         return res;
+    }
+
+    // true when the quest has no Ready step and its Reward step holds a QuestActConAutoComplete
+    private bool HasAutoCompleteWithoutReadyStep()
+    {
+        if (Parent.QuestSteps.ContainsKey(QuestComponentKind.Ready))
+            return false;
+        if (!Parent.QuestSteps.TryGetValue(QuestComponentKind.Reward, out var rewardStep))
+            return false;
+        foreach (var component in rewardStep.Components.Values)
+            foreach (var questAct in component.Acts)
+                if (questAct.Template is QuestActConAutoComplete)
+                    return true;
+        return false;
     }
 
     /// <summary>
