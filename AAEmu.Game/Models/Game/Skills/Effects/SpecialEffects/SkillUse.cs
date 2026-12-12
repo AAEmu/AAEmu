@@ -36,7 +36,7 @@ public class SkillUse : SpecialEffectAction
         }
 
         //target = ((Unit)caster).CurrentTarget;
-        var useSkill = new Skill(SkillManager.Instance.GetSkillTemplate((uint)skillId));
+        var useSkill = new Skill(SkillManager.Instance.GetSkillTemplate((uint)skillId)) { IsProc = Skill.IsFromProc(skill, castObj) };   // a skill used by a proc stays a proc
         targetObj = new SkillCastUnitTarget(target?.ObjId ?? 0);
         caster.Buffs.TriggerRemoveOn(Buffs.BuffRemoveOn.UseSkill);//Not sure if it belongs here.
         TaskManager.Instance.Schedule(new UseSkillTask(useSkill, caster, casterObj, target, targetObj, skillObject), TimeSpan.FromMilliseconds(delay));

@@ -414,7 +414,7 @@ public class DamageEffect : EffectTemplate
             {
                 trgCharacter.SetHostileActivity(attackerCharacter);
             }
-            if (FireProc && source?.Skill?.IsProc != true)   // all chance kinds; proc damage rolls no procs
+            if (FireProc && !Skill.IsFromProc(source?.Skill, castObj))   // all chance kinds; proc damage (also its buff ticks) rolls no procs
                 trgCharacter.Procs?.RollForDamage(false, hitType, attacker);
         }
 
@@ -422,7 +422,7 @@ public class DamageEffect : EffectTemplate
         {
             attacker.IsInBattle |= trg.Hp > 0;
             attacker.LastCombatActivity = DateTime.UtcNow;
-            if (FireProc && source?.Skill?.IsProc != true)
+            if (FireProc && !Skill.IsFromProc(source?.Skill, castObj))
                 attacker.Procs?.RollForDamage(true, hitType, trg);
         }
 

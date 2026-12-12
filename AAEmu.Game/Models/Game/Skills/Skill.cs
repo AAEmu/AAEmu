@@ -55,6 +55,15 @@ public class Skill
     public float CastTimeMultiplier { get; set; } = 1f;
     public bool IsProc { get; set; }   // cast by an item proc: its damage rolls no procs
 
+    /// <summary>
+    /// True for an effect that comes from an item proc: from the proc skill itself, or from a buff that the proc
+    /// skill applied (buff ticks and buff triggers pass the buff as CastBuff, and their EffectSource has no skill).
+    /// </summary>
+    public static bool IsFromProc(Skill skill, CastAction castObj)
+    {
+        return skill?.IsProc == true || castObj is CastBuff { Buff.Skill.IsProc: true };
+    }
+
     /// <summary>Counter for auto-attack animation cycling (incremented each attack)</summary>
     public int AutoAttackIndex { get; set; }
 
