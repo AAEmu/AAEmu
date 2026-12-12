@@ -61,7 +61,7 @@ public class UnitProcs(Unit owner)
             foreach (var proc in procs)
             {
                 // upstream had this check inverted, so no proc ever fired
-                if (DateTime.UtcNow < proc.LastProc.AddSeconds(proc.Template.CooldownSec))
+                if (!proc.IsReady(DateTime.UtcNow))
                     continue;
                 if (proc.Apply(Owner, target))
                     proc.LastProc = DateTime.UtcNow;
@@ -73,10 +73,17 @@ public class UnitProcs(Unit owner)
         }
     }
 
-    /// <summary>rolls the "any" kind plus the melee/spell/ranged kind (and its crit kind) for one damage event.</summary>
+    /// <summary>rolls every chance kind of one damage event (see GetChanceKinds).</summary>
     public void RollForDamage(bool dealing, SkillHitType hitType, Unit other)
     {
-        RollProcsForKind(dealing ? ProcChanceKind.HitAny : ProcChanceKind.TakeDamageAny, other);
+        foreach (var kind in GetChanceKinds(dealing, hitType))
+            RollProcsForKind(kind, other);
+    }
+
+    /// <summary>The chance kinds one damage event rolls: the "any" kind, plus the melee/spell/ranged kind and its crit kind.</summary>
+    public static List<ProcChanceKind> GetChanceKinds(bool dealing, SkillHitType hitType)
+    {
+        var result = new List<ProcChanceKind> { dealing ? ProcChanceKind.HitAny : ProcChanceKind.TakeDamageAny };
         (ProcChanceKind Hit, ProcChanceKind Crit)? kinds = hitType switch
         {
             SkillHitType.MeleeHit or SkillHitType.MeleeCritical => dealing
@@ -88,9 +95,10 @@ public class UnitProcs(Unit owner)
             _ => null
         };
         if (kinds == null)
-            return;
-        RollProcsForKind(kinds.Value.Hit, other);
+            return result;
+        result.Add(kinds.Value.Hit);
         if (hitType is SkillHitType.MeleeCritical or SkillHitType.SpellCritical or SkillHitType.RangedCritical)
-            RollProcsForKind(kinds.Value.Crit, other);
+            result.Add(kinds.Value.Crit);
+        return result;
     }
 }

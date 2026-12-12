@@ -8,20 +8,36 @@ namespace AAEmu.Game.Models.Game.Items.Procs;
 /// <summary>
 /// Instance of ItemProcTemplate. Keeps track of cooldown, "owner" item
 /// </summary>
-public class ItemProc(uint templateId)
+public class ItemProc(uint templateId, ItemProcTemplate template)
 {
+    public ItemProc(uint templateId) : this(templateId, ItemManager.Instance.GetItemProcTemplate(templateId))
+    {
+    }
+
     public uint TemplateId { get; set; } = templateId;
-    public ItemProcTemplate Template { get; set; } = ItemManager.Instance.GetItemProcTemplate(templateId);
+    public ItemProcTemplate Template { get; set; } = template;
     public DateTime LastProc { get; set; } = DateTime.MinValue;
     public DateTime LastFail { get; set; } = DateTime.MinValue;   // skill failed: retry after 1 s
 
+    /// <summary>Off cooldown, and no failed cast in the last second.</summary>
+    public bool IsReady(DateTime now)
+    {
+        return now >= LastProc.AddSeconds(Template.CooldownSec) && now >= LastFail.AddSeconds(1);
+    }
+
+    /// <summary>roll is 0..99; chance_rate is in percent ("roll > rate" used to give rate+1 %).</summary>
+    public static bool PassesChance(int roll, uint chanceRate)
+    {
+        return roll < chanceRate;
+    }
+
     public bool Apply(Unit owner, Unit target = null, bool ignoreRoll = false)   // target added
     {
-        if (DateTime.UtcNow < LastProc.AddSeconds(Template.CooldownSec) || DateTime.UtcNow < LastFail.AddSeconds(1))
+        if (!IsReady(DateTime.UtcNow))
             return false;
 
-        // ignoreRoll used to block the proc, and "> rate" gave rate+1 %
-        if (!ignoreRoll && Random.Shared.Next(0, 100) >= Template.ChanceRate)
+        // ignoreRoll used to block the proc
+        if (!ignoreRoll && !PassesChance(Random.Shared.Next(0, 100), Template.ChanceRate))
             return false;
         if (Template.SkillTemplate == null)
             return false;
