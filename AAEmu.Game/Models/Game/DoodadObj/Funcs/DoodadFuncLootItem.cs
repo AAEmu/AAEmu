@@ -34,7 +34,11 @@ public class DoodadFuncLootItem : DoodadFuncTemplate
 
         var chance = Random.Shared.Next(0, 10000);
         if (chance > Percent)
+        {
+            // If dice-roll failed, go to next phase without loot
+            owner.ToNextPhase = true;
             return;
+        }
 
         var count = Random.Shared.Next(CountMin, CountMax);
 
