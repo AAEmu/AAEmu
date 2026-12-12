@@ -18,4 +18,7 @@ public static class SkillsEnum
     public const uint CloseTheScore = 22217; // End of song/stop
     public const uint ItemFusion = 23478;
     public const uint ViewFishFinder = 21902;
+
+    // Doodad interaction skills
+    public const uint Thinning = 15874; // "Tending to Crops" in later versions, uses the Cutdown world interaction
 }
