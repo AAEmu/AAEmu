@@ -38,7 +38,8 @@ public class CharacterManager(
     IHousingManager housingManager,
     IFamilyManager familyManager,
     IMailManager mailManager,
-    ITaskManager taskManager) : Singleton<CharacterManager>, ICharacterManager
+    ITaskManager taskManager,
+    ISaveManager saveManager) : Singleton<CharacterManager>, ICharacterManager
 {
     private static Logger Logger { get; } = LogManager.GetCurrentClassLogger();
 
@@ -449,6 +450,21 @@ public class CharacterManager(
         return Math.Max(character.AccessLevel, accountDetails.AccessLevel);
     }
 
+    /// <summary>
+    /// Runs a save right after a new character's row was written, so its starting gear and body-part items
+    /// reach the database without waiting for the next auto-save
+    /// </summary>
+    /// <param name="character">The character that was just created</param>
+    /// <returns>True if the save completed</returns>
+    public bool SaveCreatedCharacter(Character character)
+    {
+        if (saveManager.DoSave())
+            return true;
+
+        Logger.Warn($"Immediate save after creating character {character.Id} - {character.Name} did not complete, items will be saved by the next auto-save");
+        return false;
+    }
+
     public void Create(GameConnection connection, string name, Race race, Gender gender, uint[] bodyItems, UnitCustomModelParams customModel, AbilityType ability1, AbilityType ability2, AbilityType ability3, byte level)
     {
         name = name.NormalizeName();
@@ -591,12 +607,11 @@ public class CharacterManager(
 
         if (character.SaveDirectlyToDatabase())
         {
-            // Character.Save() only writes the characters row; the starting gear and
+            // Character.Save() writes no items; the starting gear and
             // the body-part items (face, hair, ... in slots 19-25) are only written by the periodic SaveManager.
             // If the server stopped before the next auto-save, the character came back without model and items.
             // Run a full save now so the new character's items reach the DB right after the character row.
-            if (!SaveManager.Instance.DoSave())
-                Logger.Warn($"Immediate save after creating character {character.Id} - {character.Name} did not complete, items will be saved by the next auto-save");
+            SaveCreatedCharacter(character);
             connection.Characters.Add(character.Id, character);
             connection.SendPacket(new SCCreateCharacterResponsePacket(character));
         }

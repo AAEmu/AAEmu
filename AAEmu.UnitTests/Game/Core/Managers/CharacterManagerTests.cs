@@ -21,6 +21,7 @@ public class CharacterManagerTests
         var mockFamily = Mock.Of<IFamilyManager>();
         var mockMail = Mock.Of<IMailManager>();
         var mockTask = Mock.Of<ITaskManager>();
+        var mockSave = Mock.Of<ISaveManager>();
 
         var manager = new CharacterManager(
             mockWorld.Object,
@@ -33,7 +34,8 @@ public class CharacterManagerTests
             mockHousing.Object,
             mockFamily.Object,
             mockMail.Object,
-            mockTask.Object);
+            mockTask.Object,
+            mockSave.Object);
 
         await Assert.That(manager).IsNotNull();
         Mock.VerifyNoOtherCalls(mockWorld);
@@ -47,5 +49,6 @@ public class CharacterManagerTests
         Mock.VerifyNoOtherCalls(mockFamily);
         Mock.VerifyNoOtherCalls(mockMail);
         Mock.VerifyNoOtherCalls(mockTask);
+        Mock.VerifyNoOtherCalls(mockSave);
     }
 }

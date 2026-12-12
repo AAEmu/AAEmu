@@ -30,6 +30,7 @@ public class CharacterManagerTests
         var mockFamilyManager = Mock.Of<IFamilyManager>();
         var mockMailManager = Mock.Of<IMailManager>();
         var mockTaskManager = Mock.Of<ITaskManager>();
+        var mockSaveManager = Mock.Of<ISaveManager>();
 
         // Act
         var manager = new CharacterManager(
@@ -43,7 +44,8 @@ public class CharacterManagerTests
             mockHousingManager.Object,
             mockFamilyManager.Object,
             mockMailManager.Object,
-            mockTaskManager.Object);
+            mockTaskManager.Object,
+            mockSaveManager.Object);
 
         // Assert
         await Assert.That(manager).IsNotNull();
@@ -58,6 +60,7 @@ public class CharacterManagerTests
         Mock.VerifyNoOtherCalls(mockFamilyManager);
         Mock.VerifyNoOtherCalls(mockMailManager);
         Mock.VerifyNoOtherCalls(mockTaskManager);
+        Mock.VerifyNoOtherCalls(mockSaveManager);
     }
 
     #endregion
@@ -668,7 +671,8 @@ public class CharacterManagerTests
         Mock<IHousingManager> mockHousingManager = null,
         Mock<IFamilyManager> mockFamilyManager = null,
         Mock<IMailManager> mockMailManager = null,
-        Mock<ITaskManager> mockTaskManager = null)
+        Mock<ITaskManager> mockTaskManager = null,
+        Mock<ISaveManager> mockSaveManager = null)
     {
         return new CharacterManager(
             (mockWorldManager ?? Mock.Of<IWorldManager>()).Object,
@@ -681,7 +685,8 @@ public class CharacterManagerTests
             (mockHousingManager ?? Mock.Of<IHousingManager>()).Object,
             (mockFamilyManager ?? Mock.Of<IFamilyManager>()).Object,
             (mockMailManager ?? Mock.Of<IMailManager>()).Object,
-            (mockTaskManager ?? Mock.Of<ITaskManager>()).Object);
+            (mockTaskManager ?? Mock.Of<ITaskManager>()).Object,
+            (mockSaveManager ?? Mock.Of<ISaveManager>()).Object);
     }
 
     private static void SetPrivateField(object obj, string fieldName, object value)
