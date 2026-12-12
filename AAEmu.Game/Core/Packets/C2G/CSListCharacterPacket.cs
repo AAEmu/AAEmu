@@ -22,6 +22,22 @@ public class CSListCharacterPacket() : GamePacket(CSOffsets.CSListCharacterPacke
             )
         );
 
+        // the client can ask for the list on its own logout countdown, before the server's
+        // LeaveTask (same 10 s delay) has saved the character, and LoadAccount() then read the old row (Lv1 instead of Lv9).
+        // Wait a short, bounded time for a pending leave to finish its save before reading the database.
+        var pendingLeave = Connection.LeaveTask;
+        if (pendingLeave != null)
+        {
+            try
+            {
+                pendingLeave.Wait(TimeSpan.FromSeconds(5));
+            }
+            catch (AggregateException)
+            {
+                // Leave was cancelled, nothing to wait for
+            }
+        }
+
         Connection.LoadAccount();
 
         var characters = Connection.Characters.Values.ToArray();
