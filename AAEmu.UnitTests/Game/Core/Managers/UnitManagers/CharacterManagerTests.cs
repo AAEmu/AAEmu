@@ -658,6 +658,44 @@ public class CharacterManagerTests
 
     #endregion
 
+    #region SaveCreatedCharacter Tests
+
+    [Test]
+    public async Task SaveCreatedCharacter_SaveCompletes_RunsOneSaveAndReturnsTrue()
+    {
+        // Arrange
+        var mockSaveManager = Mock.Of<ISaveManager>();
+        mockSaveManager.DoSave().Returns(true);
+        var manager = CreateCharacterManager(mockSaveManager: mockSaveManager);
+        var character = new Character(new UnitCustomModelParams()) { Id = 1, Name = "NewCharacter" };
+
+        // Act
+        var result = manager.SaveCreatedCharacter(character);
+
+        // Assert
+        await Assert.That(result).IsTrue();
+        mockSaveManager.DoSave().WasCalled(Times.Once);
+    }
+
+    [Test]
+    public async Task SaveCreatedCharacter_SaveDoesNotComplete_ReturnsFalseWithoutThrowing()
+    {
+        // Arrange - DoSave returns false when another save is running or the commit failed
+        var mockSaveManager = Mock.Of<ISaveManager>();
+        mockSaveManager.DoSave().Returns(false);
+        var manager = CreateCharacterManager(mockSaveManager: mockSaveManager);
+        var character = new Character(new UnitCustomModelParams()) { Id = 1, Name = "NewCharacter" };
+
+        // Act
+        var result = manager.SaveCreatedCharacter(character);
+
+        // Assert
+        await Assert.That(result).IsFalse();
+        mockSaveManager.DoSave().WasCalled(Times.Once);
+    }
+
+    #endregion
+
     #region Helper Methods
 
     private static CharacterManager CreateCharacterManager(
