@@ -60,11 +60,21 @@ public class UnitProcs(Unit owner)
         {
             foreach (var proc in procs)
             {
-                // upstream had this check inverted, so no proc ever fired
-                if (!proc.IsReady(DateTime.UtcNow))
+                // check + cast + LastProc as one step per proc: a parallel hit skips it meanwhile
+                if (!proc.TryBeginRoll())
                     continue;
-                if (proc.Apply(Owner, target))
-                    proc.LastProc = DateTime.UtcNow;
+                try
+                {
+                    // upstream had this check inverted, so no proc ever fired
+                    if (!proc.IsReady(DateTime.UtcNow))
+                        continue;
+                    if (proc.Apply(Owner, target))
+                        proc.LastProc = DateTime.UtcNow;
+                }
+                finally
+                {
+                    proc.EndRoll();
+                }
             }
         }
         finally

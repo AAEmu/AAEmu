@@ -19,6 +19,23 @@ public class ItemProc(uint templateId, ItemProcTemplate template)
     public DateTime LastProc { get; set; } = DateTime.MinValue;
     public DateTime LastFail { get; set; } = DateTime.MinValue;   // skill failed: retry after 1 s
 
+    private int _rollInProgress;   // 1 while one hit is rolling/casting this proc
+
+    /// <summary>
+    /// Claims this proc for one roll. Damage runs on several threads (plots, scheduler), so two hits could both
+    /// pass the cooldown check before either sets LastProc; the second hit now skips the proc instead.
+    /// Never blocks. Call EndRoll when done.
+    /// </summary>
+    public bool TryBeginRoll()
+    {
+        return Interlocked.CompareExchange(ref _rollInProgress, 1, 0) == 0;
+    }
+
+    public void EndRoll()
+    {
+        Volatile.Write(ref _rollInProgress, 0);
+    }
+
     /// <summary>Off cooldown, and no failed cast in the last second.</summary>
     public bool IsReady(DateTime now)
     {

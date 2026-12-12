@@ -87,4 +87,47 @@ public class ItemProcTests
 
         await Assert.That(passes).IsEqualTo(10);
     }
+
+    [Test]
+    public async Task TryBeginRoll_AlreadyClaimed_ReturnsFalse()
+    {
+        var proc = CreateProc();
+
+        var first = proc.TryBeginRoll();
+        var second = proc.TryBeginRoll();
+
+        await Assert.That(first).IsTrue();
+        await Assert.That(second).IsFalse();
+    }
+
+    [Test]
+    public async Task TryBeginRoll_AfterEndRoll_ReturnsTrue()
+    {
+        var proc = CreateProc();
+        proc.TryBeginRoll();
+
+        proc.EndRoll();
+
+        await Assert.That(proc.TryBeginRoll()).IsTrue();
+    }
+
+    [Test]
+    public async Task TryBeginRoll_ParallelHits_OnlyOneClaimsTheProc()
+    {
+        const int hits = 16;
+        var proc = CreateProc();
+        using var start = new Barrier(hits);
+        var claimed = 0;
+
+        var threads = Enumerable.Range(0, hits).Select(_ => new Thread(() =>
+        {
+            start.SignalAndWait();
+            if (proc.TryBeginRoll())
+                Interlocked.Increment(ref claimed);
+        })).ToList();
+        threads.ForEach(t => t.Start());
+        threads.ForEach(t => t.Join());
+
+        await Assert.That(claimed).IsEqualTo(1);
+    }
 }
