@@ -79,7 +79,6 @@ public class AiGameData : Singleton<AiGameData>, IGameDataLoader
                     try
                     {
                         var data = reader.IsDBNull("ai_param") ? string.Empty : reader.GetString("ai_param");
-                        data = FixBrokenAiParams(id, data); // npc_ai_params: repair 3 client rows with Lua typos
                         var aiParams = AiParams.CreateByType(fileType, data);
 #pragma warning disable CA1508 // Avoid dead conditional code
                         if (aiParams != null)
@@ -148,27 +147,6 @@ public class AiGameData : Singleton<AiGameData>, IGameDataLoader
 
         LoadNpcChatBubbles(connection);
         LoadAiEvents(connection);
-    }
-
-    // npc_ai_params: these compact.sqlite3 rows have Lua syntax errors, so their NPCs were
-    // loaded with no ai params (startup log "Impossible to parse npc_ai_params"). Each repair only touches the exact typo:
-    // 1975 (npc 12169, BigMonster): the combatSkills table is never closed -> add the missing '}'.
-    // 443 (npc 798, Archer): missing ',' after "rangedDef = {15926}", and "makeAGap = 12449" is a bare number that
-    //     ArcherCombatSkill only reads as a table (every other archer row writes "makeAGap = { id }").
-    // 835 (npc 5877, Flytrap): "melee = { [2,12279] }" is not a Lua list -> "melee = { 2, 12279 }" like the other flytrap rows.
-    private static string FixBrokenAiParams(uint id, string data)
-    {
-        switch (id)
-        {
-            case 1975 when data.Count(c => c == '{') == data.Count(c => c == '}') + 1:
-                return data + "\r\n}";
-            case 443:
-                return data.Replace("rangedDef = {15926} --", "rangedDef = {15926}, --").Replace("makeAGap = 12449,", "makeAGap = { 12449 },");
-            case 835:
-                return data.Replace("{ [2,12279] }", "{ 2, 12279 }");
-            default:
-                return data;
-        }
     }
 
     private void LoadNpcChatBubbles(SqliteConnection connection)
