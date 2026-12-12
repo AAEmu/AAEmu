@@ -1,4 +1,4 @@
-using AAEmu.Game.Models.Game.Items;
+﻿using AAEmu.Game.Models.Game.Items;
 using AAEmu.Game.Models.Game.Items.Templates;
 using AAEmu.Game.Models.Game.Units;
 

@@ -1,4 +1,4 @@
-using AAEmu.Game.Models.Game.Items.Procs;
+﻿using AAEmu.Game.Models.Game.Items.Procs;
 
 namespace AAEmu.UnitTests.Game.Models.Game.Items.Procs;
 

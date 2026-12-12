@@ -1,5 +1,6 @@
-using AAEmu.Game.Models.Game.Items.Procs;
+﻿using AAEmu.Game.Models.Game.Items.Procs;
 using AAEmu.Game.Models.Game.Skills;
+using AAEmu.Game.Models.Game.Skills.Templates;
 using AAEmu.Game.Models.Game.Units;
 
 namespace AAEmu.UnitTests.Game.Models.Game.Units;
@@ -67,5 +68,29 @@ public class UnitProcsTests
     {
         await Assert.That(UnitProcs.GetChanceKinds(true, SkillHitType.Invalid)).IsEquivalentTo(new[] { ProcChanceKind.HitAny });
         await Assert.That(UnitProcs.GetChanceKinds(false, SkillHitType.Invalid)).IsEquivalentTo(new[] { ProcChanceKind.TakeDamageAny });
+    }
+
+    [Test]
+    public async Task RollProcsForKind_ProcClaimedByAnotherHit_SkipsIt()
+    {
+        // Probe: the proc is ready, always passes its chance roll and targets the hostile unit, and UnitProcs has
+        // no owner, so ItemProc.Apply would throw on the null owner. A proc that another hit is rolling must be
+        // skipped before its cooldown is checked or Apply runs.
+        var procs = new UnitProcs(null);
+        var proc = new ItemProc(10, new ItemProcTemplate
+        {
+            Id = 10,
+            ChanceKind = ProcChanceKind.HitAny,
+            ChanceRate = 100,
+            SkillTemplate = new SkillTemplate { Id = 1, TargetType = SkillTargetType.Hostile }
+        });
+        procs.AddProc(proc);
+        proc.TryBeginRoll();   // another hit (thread) is rolling this proc right now
+
+        procs.RollProcsForKind(ProcChanceKind.HitAny, new Unit());
+
+        await Assert.That(proc.LastProc).IsEqualTo(DateTime.MinValue);
+        await Assert.That(proc.LastFail).IsEqualTo(DateTime.MinValue);
+        await Assert.That(proc.TryBeginRoll()).IsFalse();   // the other hit's claim is untouched
     }
 }

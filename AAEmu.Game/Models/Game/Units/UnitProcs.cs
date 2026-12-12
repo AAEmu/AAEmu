@@ -18,12 +18,16 @@ public class UnitProcs(Unit owner)
 
     public void AddProc(uint procId)
     {
-        var proc = new ItemProc(procId);
+        AddProc(new ItemProc(procId));
+    }
+
+    internal void AddProc(ItemProc proc)
+    {
         if (proc.Template?.SkillTemplate == null)
             return;   // unknown proc or skill never breaks gear updates; no duplicates (locked)
         lock (_lock)
         {
-            if (_procs.Any(p => p.TemplateId == procId))
+            if (_procs.Any(p => p.TemplateId == proc.TemplateId))
                 return;
             _procs.Add(proc);
             if (!_procsByChanceKind.TryGetValue(proc.Template.ChanceKind, out var list))
