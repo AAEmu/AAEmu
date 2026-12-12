@@ -1171,28 +1171,8 @@ public class Unit : BaseUnit, IUnit
     {
         if (Procs == null || Equipment == null)
             return;
-        // One owner for every gear proc: item-bound procs + procs of set bonuses that are met right now.
-        var wanted = new HashSet<uint>();
-        var setPieces = new Dictionary<uint, int>();
-        foreach (var item in Equipment.Items)
-        {
-            if (item is not EquipItem ei || !ei.IsNotDestroyed)
-                continue;
-            foreach (var procId in ItemManager.Instance.GetItemProcIds(item.TemplateId))
-                wanted.Add(procId);
-            if (item.Template is WeaponTemplate wt && wt.HoldableTemplate?.ItemProcId > 0)   // weapon-type proc
-                wanted.Add((uint)wt.HoldableTemplate.ItemProcId);
-            foreach (var gem in ei.GemIds ?? [])   // socketed gems with a proc (lunastones)
-                if (gem != 0)
-                    foreach (var procId in ItemManager.Instance.GetItemProcIds(gem))
-                        wanted.Add(procId);
-            if (item.Template is EquipItemTemplate t && t.EquipItemSetId != 0)
-                setPieces[t.EquipItemSetId] = setPieces.GetValueOrDefault(t.EquipItemSetId) + 1;
-        }
-        foreach (var (setId, count) in setPieces)
-            foreach (var bonus in ItemManager.Instance.GetEquippedItemSet(setId)?.Bonuses ?? [])
-                if (bonus.ItemProcId != 0 && count >= bonus.NumPieces)
-                    wanted.Add(bonus.ItemProcId);
+        // One owner for every gear proc: see CollectGearProcIds
+        var wanted = CollectGearProcIds(Equipment.Items, ItemManager.Instance.GetItemProcIds, ItemManager.Instance.GetEquippedItemSet);
         foreach (var procId in _itemProcIds.Where(id => !wanted.Contains(id)).ToList())
         {
             Procs.RemoveProc(procId);
@@ -1201,6 +1181,40 @@ public class Unit : BaseUnit, IUnit
         foreach (var procId in wanted)
             if (_itemProcIds.Add(procId))
                 Procs.AddProc(procId);
+    }
+
+    /// <summary>
+    /// Procs of the equipped gear: item-bound procs (item_proc_bindings), the weapon-type proc (holdables),
+    /// the installed lunastone (RuneId) and socketed lunagems (GemIds), and the set bonuses that are met right now.
+    /// Destroyed items give no procs.
+    /// </summary>
+    internal static HashSet<uint> CollectGearProcIds(IEnumerable<Item> items, Func<uint, List<uint>> getItemProcIds, Func<uint, EquipItemSet> getItemSet)
+    {
+        var wanted = new HashSet<uint>();
+        var setPieces = new Dictionary<uint, int>();
+        foreach (var item in items)
+        {
+            if (item is not EquipItem ei || !ei.IsNotDestroyed)
+                continue;
+            foreach (var procId in getItemProcIds(item.TemplateId))
+                wanted.Add(procId);
+            if (item.Template is WeaponTemplate wt && wt.HoldableTemplate?.ItemProcId > 0)   // weapon-type proc
+                wanted.Add((uint)wt.HoldableTemplate.ItemProcId);
+            if (ei.RuneId != 0)   // installed lunastone (MagicalEnchant)
+                foreach (var procId in getItemProcIds(ei.RuneId))
+                    wanted.Add(procId);
+            foreach (var gem in ei.GemIds ?? [])   // socketed lunagems
+                if (gem != 0)
+                    foreach (var procId in getItemProcIds(gem))
+                        wanted.Add(procId);
+            if (item.Template is EquipItemTemplate t && t.EquipItemSetId != 0)
+                setPieces[t.EquipItemSetId] = setPieces.GetValueOrDefault(t.EquipItemSetId) + 1;
+        }
+        foreach (var (setId, count) in setPieces)
+            foreach (var bonus in getItemSet(setId)?.Bonuses ?? [])
+                if (bonus.ItemProcId != 0 && count >= bonus.NumPieces)
+                    wanted.Add(bonus.ItemProcId);
+        return wanted;
     }
 
     private void ApplyEquipItemSetBonuses()
