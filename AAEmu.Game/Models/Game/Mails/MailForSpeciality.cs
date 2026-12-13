@@ -89,7 +89,7 @@ public class MailForSpeciality : BaseMail
         _interestRate = interestRate;
 
         // TODO: make name localized based on activeplayer locale
-        _tradePackName = LocalizationManager.Instance.Get("items", "name", _tradedPack);
+        _tradePackName = EscapeLuaString(LocalizationManager.Instance.Get("items", "name", _tradedPack));
 
         MailType = MailType.SysSellBackpack;
 

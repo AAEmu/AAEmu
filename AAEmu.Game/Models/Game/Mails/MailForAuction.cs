@@ -33,7 +33,7 @@ public class MailForAuction : BaseMail
         _sellerShare = 0;
         _listingFee = listingFee;
         _tradeTaxFee = 0;
-        _itemName = LocalizationManager.Instance.Get("items", "name", _item.TemplateId, "Item:" + itemToSell.TemplateId.ToString());
+        _itemName = EscapeLuaString(LocalizationManager.Instance.Get("items", "name", _item.TemplateId, "Item:" + itemToSell.TemplateId.ToString()));
 
         // Correct types and name will be set in finalize functions
         MailType = MailType.InvalidMailType;
@@ -59,7 +59,7 @@ public class MailForAuction : BaseMail
         _sellerShare = 0;
         _listingFee = listingFee;
         _tradeTaxFee = 0;
-        _itemName = LocalizationManager.Instance.Get("items", "name", itemTemplateIdToSell, "Item:" + itemTemplateIdToSell.ToString());
+        _itemName = EscapeLuaString(LocalizationManager.Instance.Get("items", "name", itemTemplateIdToSell, "Item:" + itemTemplateIdToSell.ToString()));
 
         // Correct types and name will be set in finalize functions
         MailType = MailType.InvalidMailType;

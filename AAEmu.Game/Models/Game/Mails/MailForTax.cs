@@ -60,7 +60,7 @@ public class MailForTax : BaseMail
 
         //testmail 6 .houseTax title(25) "body('Test','1606565186','1607169986','1606565186','250000','50','3','0','500000','true','1')" 0 500000
         mail.Body.Text = string.Format("body('{0}', '{1}', '{2}', '{3}', '{4}', '{5}', '{6}', '{7}', '{8}', '{9}', '{10}')",
-            house.Name,                                 // House Name
+            EscapeLuaString(house.Name),                // House Name
             Helpers.UnixTime(house.PlaceDate),          // Tax period start (this might need to be the same as tax due date)
             Helpers.UnixTime(house.ProtectionEndDate),  // Tax period end
             Helpers.UnixTime(paymentDeadLine),          // Tax Due Date
