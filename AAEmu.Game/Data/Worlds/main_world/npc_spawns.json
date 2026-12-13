@@ -165523,6 +165523,7 @@
     },
     {
         "UnitId": 9826,
+        "NpcSpawnerIds": [ 56498 ], // spawned by the Deathspeaker Potion (skill 15898, quest 3166)
         "Position": {
             "X": 7126.728,
             "Y": 8127.816,
@@ -165531,6 +165532,7 @@
     },
     {
         "UnitId": 9826,
+        "NpcSpawnerIds": [ 56499 ], // spawned by the Deathspeaker Potion (skill 15898, quest 3166)
         "Position": {
             "X": 7116.71,
             "Y": 8128.885,
@@ -165540,6 +165542,7 @@
     },
     {
         "UnitId": 9826,
+        "NpcSpawnerIds": [ 56500 ], // spawned by the Deathspeaker Potion (skill 15898, quest 3166)
         "Position": {
             "X": 7118.791,
             "Y": 8114.518,
@@ -165548,6 +165551,7 @@
     },
     {
         "UnitId": 9826,
+        "NpcSpawnerIds": [ 56501 ], // spawned by the Deathspeaker Potion (skill 15898, quest 3166)
         "Position": {
             "X": 7124.632,
             "Y": 8113.367,
@@ -165556,6 +165560,7 @@
     },
     {
         "UnitId": 9826,
+        "NpcSpawnerIds": [ 56502 ], // spawned by the Deathspeaker Potion (skill 15898, quest 3166)
         "Position": {
             "X": 7128.602,
             "Y": 8124.275,
