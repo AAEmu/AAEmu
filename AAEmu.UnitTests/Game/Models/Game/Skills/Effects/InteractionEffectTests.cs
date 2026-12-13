@@ -4,8 +4,11 @@ using AAEmu.Game.Core.Managers;
 using AAEmu.Game.Core.Managers.Id;
 using AAEmu.Game.Core.Managers.UnitManagers;
 using AAEmu.Game.Core.Managers.World;
+using AAEmu.Game.Core.Network.Game;
+using AAEmu.Game.Core.Packets.G2C;
 using AAEmu.Game.Models;
 using AAEmu.Game.Models.Game;
+using AAEmu.Game.Models.Game.DoodadObj;
 using AAEmu.Game.Models.Game.DoodadObj.Templates;
 using AAEmu.Game.Models.Game.Skills;
 using AAEmu.Game.Models.Game.Skills.Effects;
@@ -27,9 +30,13 @@ public class InteractionEffectTests
 
     private static readonly FieldInfo s_doodadInstance = InstanceField<DoodadManager>();
     private static readonly FieldInfo s_worldInstance = InstanceField<WorldManager>();
+    private static readonly FieldInfo s_skillInstance = InstanceField<SkillManager>();
+    private static readonly FieldInfo s_questInstance = InstanceField<QuestManager>();
 
     private object _previousDoodadManager;
     private object _previousWorldManager;
+    private object _previousSkillManager;
+    private object _previousQuestManager;
     private WorldConfig _previousWorldConfig;
 
     private static FieldInfo InstanceField<T>() where T : class =>
@@ -49,6 +56,17 @@ public class InteractionEffectTests
             Mock.Of<ISusManager>().Object);
         typeof(DoodadManager).GetField("_templates", BindingFlags.Instance | BindingFlags.NonPublic)!
             .SetValue(doodadManager, new Dictionary<uint, DoodadTemplate> { [TrashDoodadId] = new() { Id = TrashDoodadId } });
+        // Doodad.Use (run by Cutdown) looks up the doodad's funcs
+        typeof(DoodadManager).GetField("_funcsByGroups", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(doodadManager, new Dictionary<uint, List<DoodadFunc>>());
+
+        // Doodad.Use looks up the skill template
+        var skillManager = new SkillManager(Mock.Of<IAnimationManager>().Object, Mock.Of<IPlotManager>().Object);
+        typeof(SkillManager).GetField("_skills", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(skillManager, new Dictionary<uint, SkillTemplate>());
+
+        // InteractionEffect raises the quest interaction event when a character interacts with a doodad
+        var questManager = new QuestManager(Mock.Of<ITaskManager>().Object, Mock.Of<IZoneManager>().Object);
 
         var worldManager = new WorldManager(
             Mock.Of<ITickManager>().Object,
@@ -59,8 +77,12 @@ public class InteractionEffectTests
 
         _previousDoodadManager = s_doodadInstance.GetValue(null);
         _previousWorldManager = s_worldInstance.GetValue(null);
+        _previousSkillManager = s_skillInstance.GetValue(null);
+        _previousQuestManager = s_questInstance.GetValue(null);
         s_doodadInstance.SetValue(null, doodadManager);
         s_worldInstance.SetValue(null, worldManager);
+        s_skillInstance.SetValue(null, skillManager);
+        s_questInstance.SetValue(null, questManager);
 
         // Doodad.InitDoodad reads the growth rate
         _previousWorldConfig = AppConfiguration.Instance.World;
@@ -72,6 +94,8 @@ public class InteractionEffectTests
     {
         s_doodadInstance.SetValue(null, _previousDoodadManager);
         s_worldInstance.SetValue(null, _previousWorldManager);
+        s_skillInstance.SetValue(null, _previousSkillManager);
+        s_questInstance.SetValue(null, _previousQuestManager);
         AppConfiguration.Instance.World = _previousWorldConfig;
     }
 
@@ -101,14 +125,36 @@ public class InteractionEffectTests
     }
 
     [Test]
-    public async Task Apply_OtherInteractionFromBuffTick_DoesNothing()
+    public async Task Apply_CutdownFromSkill_RunsTheInteraction()
     {
-        var owner = CreateUnitInWorld();
-        var effect = new InteractionEffect { WorldInteraction = WorldInteractionType.Cutdown, DoodadId = TrashDoodadId };
+        // Control for the test below: Cutdown on a doodad is visible through its broadcast packet
+        var caster = new BroadcastRecordingCharacter { ObjId = 10 };
+        var tree = new Doodad { ObjId = 20 };
+        var effect = new InteractionEffect { WorldInteraction = WorldInteractionType.Cutdown };
 
-        effect.Apply(owner, null, owner, new SkillCastUnitTarget(owner.ObjId), null,
+        effect.Apply(caster, new SkillCasterUnit(caster.ObjId), tree, new SkillCastDoodadTarget { ObjId = tree.ObjId }, null,
+            new EffectSource(new Skill(new SkillTemplate { Id = 1 })), new SkillObject(), DateTime.UtcNow);
+
+        await Assert.That(caster.BroadcastPackets.OfType<SCVegetationCutdowningPacket>().Count()).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Apply_OtherInteractionFromBuffTick_DoesNotRunIt()
+    {
+        var caster = new BroadcastRecordingCharacter { ObjId = 10 };
+        var tree = new Doodad { ObjId = 20 };
+        var effect = new InteractionEffect { WorldInteraction = WorldInteractionType.Cutdown };
+
+        effect.Apply(caster, null, tree, new SkillCastDoodadTarget { ObjId = tree.ObjId }, null,
             new EffectSource(new BuffTemplate { Id = 3045 }), new SkillObject(), DateTime.UtcNow);
 
-        await Assert.That(owner.ParentWorld.GetDoodad(NewDoodadObjId)).IsNull();
+        await Assert.That(caster.BroadcastPackets.OfType<SCVegetationCutdowningPacket>().Count()).IsEqualTo(0);
+    }
+
+    private sealed class BroadcastRecordingCharacter : CharacterMock
+    {
+        public List<GamePacket> BroadcastPackets { get; } = [];
+
+        public override void BroadcastPacket(GamePacket packet, bool self) => BroadcastPackets.Add(packet);
     }
 }
