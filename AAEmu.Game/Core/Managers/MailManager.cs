@@ -75,7 +75,20 @@ public class MailManager(IMailIdManager mailIdManager, INameManager nameManager,
             Logger.Trace("Send() - Assign new mail Id");
             mail.Id = GetNewMailId();
         }
-        _allPlayerMails.Add(mail.Id, mail);
+
+        // A returned mail is sent again under its own Id and is already in the list
+        if (_allPlayerMails.TryGetValue(mail.Id, out var existingMail))
+        {
+            if (!ReferenceEquals(existingMail, mail))
+            {
+                Logger.Error("Send() - MailId {0} is already used by another mail", mail.Id);
+                return false;
+            }
+        }
+        else
+        {
+            _allPlayerMails.Add(mail.Id, mail);
+        }
         NotifyNewMailByNameIfOnline(mail, targetName);
         return true;
     }
