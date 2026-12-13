@@ -321,8 +321,9 @@ public class MailManager(IMailIdManager mailIdManager, INameManager nameManager,
         character?.Mails.UnreadMailCount.ResetReceived();
         foreach (var mail in tempMails)
         {
-            //if ((mail.Value.Header.Status != MailStatus.Read) && (mail.Value.Header.SenderId != character.Id))
-            if (mail.Value.Header.Status != MailStatus.Read)
+            // Only mails this character received count as new mail; its own sent mails that are still unread
+            // must not be shown to it as new or be flagged as delivered (the receiver would never be notified)
+            if (mail.Value.Header.Status != MailStatus.Read && mail.Value.Header.ReceiverId == characterId)
             {
                 character?.Mails.UnreadMailCount.UpdateReceived(mail.Value.MailType, 1);
                 var addBody = mail.Value.MailType == MailType.Charged;
