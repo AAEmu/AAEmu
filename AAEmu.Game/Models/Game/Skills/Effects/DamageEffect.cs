@@ -414,14 +414,16 @@ public class DamageEffect : EffectTemplate
             {
                 trgCharacter.SetHostileActivity(attackerCharacter);
             }
-            trgCharacter.Procs?.RollProcsForKind(ProcChanceKind.TakeDamageAny);
+            if (FireProc && !Skill.IsFromProc(source?.Skill, castObj))   // all chance kinds; proc damage (also its buff ticks) rolls no procs
+                trgCharacter.Procs?.RollForDamage(false, hitType, attacker);
         }
 
         if (attacker != null)
         {
             attacker.IsInBattle |= trg.Hp > 0;
             attacker.LastCombatActivity = DateTime.UtcNow;
-            attacker.Procs?.RollProcsForKind(ProcChanceKind.HitAny);
+            if (FireProc && !Skill.IsFromProc(source?.Skill, castObj))
+                attacker.Procs?.RollForDamage(true, hitType, trg);
         }
 
         // TODO: Gotta figure out how to tell if it should be applied on getting hit, or on hitting

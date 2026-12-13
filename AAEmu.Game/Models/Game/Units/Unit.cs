@@ -1128,6 +1128,7 @@ public class Unit : BaseUnit, IUnit
         ApplyWeaponWieldBuff();
         ApplyArmorGradeBuff(itemAdded, itemRemoved);
         ApplyEquipItemSetBonuses();
+        ApplyItemProcs();   // item/gem/set/weapon procs
     }
 
     private void ApplyWeaponWieldBuff()
@@ -1162,6 +1163,58 @@ public class Unit : BaseUnit, IUnit
             var effect = new Buff(this, this, new SkillCasterUnit(ObjId), buffTemplate, null, DateTime.UtcNow);
             Buffs.AddBuff(effect);
         }
+    }
+
+    private readonly HashSet<uint> _itemProcIds = [];   // procs added by equipped items
+
+    private void ApplyItemProcs()
+    {
+        if (Procs == null || Equipment == null)
+            return;
+        // One owner for every gear proc: see CollectGearProcIds
+        var wanted = CollectGearProcIds(Equipment.Items, ItemManager.Instance.GetItemProcIds, ItemManager.Instance.GetEquippedItemSet);
+        foreach (var procId in _itemProcIds.Where(id => !wanted.Contains(id)).ToList())
+        {
+            Procs.RemoveProc(procId);
+            _itemProcIds.Remove(procId);
+        }
+        foreach (var procId in wanted)
+            if (_itemProcIds.Add(procId))
+                Procs.AddProc(procId);
+    }
+
+    /// <summary>
+    /// Procs of the equipped gear: item-bound procs (item_proc_bindings), the weapon-type proc (holdables),
+    /// the installed lunastone (RuneId) and socketed lunagems (GemIds), and the set bonuses that are met right now.
+    /// Destroyed items give no procs.
+    /// </summary>
+    internal static HashSet<uint> CollectGearProcIds(IEnumerable<Item> items, Func<uint, List<uint>> getItemProcIds, Func<uint, EquipItemSet> getItemSet)
+    {
+        var wanted = new HashSet<uint>();
+        var setPieces = new Dictionary<uint, int>();
+        foreach (var item in items)
+        {
+            if (item is not EquipItem ei || !ei.IsNotDestroyed)
+                continue;
+            foreach (var procId in getItemProcIds(item.TemplateId))
+                wanted.Add(procId);
+            if (item.Template is WeaponTemplate wt && wt.HoldableTemplate?.ItemProcId > 0)   // weapon-type proc
+                wanted.Add((uint)wt.HoldableTemplate.ItemProcId);
+            if (ei.RuneId != 0)   // installed lunastone (MagicalEnchant)
+                foreach (var procId in getItemProcIds(ei.RuneId))
+                    wanted.Add(procId);
+            foreach (var gem in ei.GemIds ?? [])   // socketed lunagems
+                if (gem != 0)
+                    foreach (var procId in getItemProcIds(gem))
+                        wanted.Add(procId);
+            if (item.Template is EquipItemTemplate t && t.EquipItemSetId != 0)
+                setPieces[t.EquipItemSetId] = setPieces.GetValueOrDefault(t.EquipItemSetId) + 1;
+        }
+        foreach (var (setId, count) in setPieces)
+            foreach (var bonus in getItemSet(setId)?.Bonuses ?? [])
+                if (bonus.ItemProcId != 0 && count >= bonus.NumPieces)
+                    wanted.Add(bonus.ItemProcId);
+        return wanted;
     }
 
     private void ApplyEquipItemSetBonuses()
@@ -1215,17 +1268,12 @@ public class Unit : BaseUnit, IUnit
                         Buffs.AddBuff(newEffect);
                         appliedBuffs.Add(bonus.BuffId);
                     }
-                    if (bonus.ItemProcId != 0)
-                    {
-                        Procs.AddProc(bonus.ItemProcId);
-                    }
+                    // set-bonus procs: see ApplyItemProcs
                 }
                 else //This needs to be revised? Will we ever remove more than 1 item at a time?
                 {
                     if (bonus.BuffId != 0 && Buffs.CheckBuff(bonus.BuffId) && !appliedBuffs.Contains(bonus.BuffId))
                         Buffs.RemoveBuff(bonus.BuffId);
-                    if (bonus.ItemProcId != 0)
-                        Procs.RemoveProc(bonus.ItemProcId);
                 }
             }
         }
