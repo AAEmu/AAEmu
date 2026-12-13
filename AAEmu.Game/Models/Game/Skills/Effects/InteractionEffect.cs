@@ -37,6 +37,12 @@ public class InteractionEffect : EffectTemplate
         {
             action?.Execute(caster, casterObj, target, targetObj, source.Skill.Template.Id, DoodadId);
         }
+        else if (source is { Skill: null, Buff: not null } && WorldInteraction == WorldInteractionType.SummonDoodad && target != null)
+        {
+            // Buff tick effects have no Skill. SummonDoodad doesn't need a skill id, so run it for them too
+            // (e.g. buff 3045 of Garbage Collector Teface (493) drops the Trash (1001) for quest 307)
+            action?.Execute(caster, casterObj, target, targetObj, 0, DoodadId);
+        }
 
         if (caster is not Character character) { return; }
         if (character.SkillCancelled) { return; }
