@@ -388423,5 +388423,137 @@
       "Pitch": 0.0,
       "Yaw": 60.0
     }
+  },
+  {
+    "UnitId": 320, // Mailbox, Ezna
+    "Position": {
+      "X": 13396.5,
+      "Y": 10620.33,
+      "Z": 174.6778,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 50.00026
+    }
+  },
+  {
+    "UnitId": 320, // Mailbox, Ezna
+    "Position": {
+      "X": 13426.47,
+      "Y": 10577.9,
+      "Z": 224.2722,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -131.998764
+    }
+  },
+  {
+    "UnitId": 320, // Mailbox, Ezna
+    "Position": {
+      "X": 13538.66,
+      "Y": 10617.46,
+      "Z": 217.1664,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 140.000946
+    }
+  },
+  {
+    "UnitId": 522, // Cloth Armor Form, Ezna
+    "Position": {
+      "X": 13345.9,
+      "Y": 10556.69,
+      "Z": 177.1808,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 139.000641
+    }
+  },
+  {
+    "UnitId": 522, // Cloth Armor Form, Ezna
+    "Position": {
+      "X": 13347.49,
+      "Y": 10555.24,
+      "Z": 177.1808,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 139.000641
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, Ezna
+    "Position": {
+      "X": 13347.45,
+      "Y": 10597.89,
+      "Z": 177.1878,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, Ezna
+    "Position": {
+      "X": 13348.32,
+      "Y": 10596.8,
+      "Z": 177.1878,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 560, // Leather Workbench, Ezna
+    "Position": {
+      "X": 13341.53,
+      "Y": 10560.91,
+      "Z": 177.2088,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -40.99909
+    }
+  },
+  {
+    "UnitId": 561, // Weaving Loom, Ezna
+    "Position": {
+      "X": 13344.19,
+      "Y": 10558.83,
+      "Z": 177.1938,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -40.99909
+    }
+  },
+  {
+    "UnitId": 1972, // Leather Armor Form, Ezna
+    "Position": {
+      "X": 13348.93,
+      "Y": 10553.6,
+      "Z": 177.2238,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 139.000641
+    }
+  },
+  {
+    "UnitId": 1972, // Leather Armor Form, Ezna
+    "Position": {
+      "X": 13349.84,
+      "Y": 10552.84,
+      "Z": 177.2238,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 139.000641
+    }
+  },
+  {
+    "UnitId": 3038, // Crest Printer, Ezna
+    "Position": {
+      "X": 13356.38,
+      "Y": 10552.46,
+      "Z": 177.1808,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 50.00026
+    }
   }
 ]
