@@ -75,7 +75,20 @@ public class MailManager(IMailIdManager mailIdManager, INameManager nameManager,
             Logger.Trace("Send() - Assign new mail Id");
             mail.Id = GetNewMailId();
         }
-        _allPlayerMails.Add(mail.Id, mail);
+
+        // A returned mail is sent again under its own Id and is already in the list
+        if (_allPlayerMails.TryGetValue(mail.Id, out var existingMail))
+        {
+            if (!ReferenceEquals(existingMail, mail))
+            {
+                Logger.Error("Send() - MailId {0} is already used by another mail", mail.Id);
+                return false;
+            }
+        }
+        else
+        {
+            _allPlayerMails.Add(mail.Id, mail);
+        }
         NotifyNewMailByNameIfOnline(mail, targetName);
         return true;
     }
@@ -308,8 +321,9 @@ public class MailManager(IMailIdManager mailIdManager, INameManager nameManager,
         character?.Mails.UnreadMailCount.ResetReceived();
         foreach (var mail in tempMails)
         {
-            //if ((mail.Value.Header.Status != MailStatus.Read) && (mail.Value.Header.SenderId != character.Id))
-            if (mail.Value.Header.Status != MailStatus.Read)
+            // Only mails this character received count as new mail; its own sent mails that are still unread
+            // must not be shown to it as new or be flagged as delivered (the receiver would never be notified)
+            if (mail.Value.Header.Status != MailStatus.Read && mail.Value.Header.ReceiverId == characterId)
             {
                 character?.Mails.UnreadMailCount.UpdateReceived(mail.Value.MailType, 1);
                 var addBody = mail.Value.MailType == MailType.Charged;

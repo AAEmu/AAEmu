@@ -659,10 +659,13 @@ public class CharacterManager(
         // TODO: Remove from player nation
         // TODO: Delete leadership
 
-        // Return all mails to sender (if needed)
+        // Return all mails sent to this character back to their sender (if needed)
         // The main reason we do this is so other people's items wouldn't get delete if fullWipe is enabled
         foreach (var (mailId, mail) in mailManager.AllPlayerMails)
         {
+            if (mail.Header.ReceiverId != character.Id)
+                continue;
+
             if (mail.CanReturnMail() && !mail.ReturnToSender())
                 Logger.Warn(
                     "DeleteCharacterAssets - Unable to return mail to sender for mail: {0}, deleted char: {1}({2}), sender: {3}({4})",
