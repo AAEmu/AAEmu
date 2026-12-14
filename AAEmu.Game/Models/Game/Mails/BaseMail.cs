@@ -1,4 +1,6 @@
-﻿using AAEmu.Game.Core.Managers;
+﻿using System.Globalization;
+using System.Text;
+using AAEmu.Game.Core.Managers;
 using AAEmu.Game.Core.Managers.World;
 using AAEmu.Game.Core.Packets.G2C;
 using AAEmu.Game.Models.Game.Items;
@@ -104,6 +106,26 @@ public class BaseMail
         Body.BillingAmount = money1Amount;
         Body.MoneyAmount2 = money2Amount;
         Header.Attachments = GetTotalAttachmentCount();
+    }
+
+    /// <summary>
+    /// Escapes a value for use inside a quoted argument of a mail text such as body('...') or title('...').
+    /// The client evaluates these texts as Lua, so a quote, backslash or control character in an item,
+    /// pack or house name would break the call and the mail could not be opened.
+    /// </summary>
+    public static string EscapeLuaString(string value)
+    {
+        var escaped = new StringBuilder();
+        foreach (var ch in value ?? string.Empty)
+        {
+            if (ch is '\'' or '\\')
+                escaped.Append('\\').Append(ch);
+            else if (ch < ' ' || ch == '\u007f')
+                escaped.Append('\\').Append(((int)ch).ToString("D3", CultureInfo.InvariantCulture));
+            else
+                escaped.Append(ch);
+        }
+        return escaped.ToString();
     }
 
     protected void RenumberSlots()

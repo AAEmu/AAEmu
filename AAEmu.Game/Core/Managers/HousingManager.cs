@@ -1297,10 +1297,10 @@ public class HousingManager(
                         SenderName = ".houseSellCancel"
                     },
                     ReceiverName = nameManager.GetCharacterName(house.OwnerId),
-                    Title = "title(" + zoneManager.GetZoneByKey(house.Transform.ZoneId)?.GroupId.ToString() + ",'" + house.Name + "')",
+                    Title = "title(" + zoneManager.GetZoneByKey(house.Transform.ZoneId)?.GroupId.ToString() + ",'" + BaseMail.EscapeLuaString(house.Name) + "')",
                     Body =
                     {
-                        Text = "body('" + house.Name + "', " + Item.AppraisalCertificate.ToString() + ", " + certAmount.ToString() + ")"
+                        Text = "body('" + BaseMail.EscapeLuaString(house.Name) + "', " + Item.AppraisalCertificate.ToString() + ", " + certAmount.ToString() + ")"
                     }
                 };
                 mail.Body.Attachments.AddRange(addedItems);
@@ -1414,10 +1414,10 @@ public class HousingManager(
                 SenderName = ".houseBought"
             },
             ReceiverName = character.Name,
-            Title = "title(" + zoneManager.GetZoneByKey(house.Transform.ZoneId)?.GroupId.ToString() + ",'" + house.Name + "')",
+            Title = "title(" + zoneManager.GetZoneByKey(house.Transform.ZoneId)?.GroupId.ToString() + ",'" + BaseMail.EscapeLuaString(house.Name) + "')",
             Body =
             {
-                Text = "body('" + previousOwnerName + "', '" + house.Name + "', " + house.SellPrice.ToString() + ")",
+                Text = "body('" + BaseMail.EscapeLuaString(previousOwnerName) + "', '" + BaseMail.EscapeLuaString(house.Name) + "', " + house.SellPrice.ToString() + ")",
                 SendDate = DateTime.UtcNow,
                 RecvDate = DateTime.UtcNow.AddMilliseconds(1)
             }
@@ -1434,10 +1434,10 @@ public class HousingManager(
                 SenderName = ".houseSold"
             },
             ReceiverName = previousOwnerName,
-            Title = "title('" + character.Name + "','" + house.Name + "')",
+            Title = "title('" + BaseMail.EscapeLuaString(character.Name) + "','" + BaseMail.EscapeLuaString(house.Name) + "')",
             Body =
             {
-                Text = "body('" + character.Name + "', '" + house.Name + "', " + house.SellPrice.ToString() + ")",
+                Text = "body('" + BaseMail.EscapeLuaString(character.Name) + "', '" + BaseMail.EscapeLuaString(house.Name) + "', " + house.SellPrice.ToString() + ")",
                 CopperCoins = (int)house.SellPrice, // add the money
                 SendDate = DateTime.UtcNow,
                 RecvDate = DateTime.UtcNow.AddMilliseconds(1)
