@@ -265,5 +265,17 @@
         "Z": 149,
         "Yaw": 90,
         "SubZoneId": 578
-	}
+	},
+    {
+        // Return point 316 "Portal: Hadir Farm": exit portal of Hadir's Farm (skill 15428 "Allows you to move close to Lansby")
+        // Position of Lansby (npc 10756) in main_world npc_spawns.json
+        "Id": 316,
+        "Name": "Portal: Hadir Farm",
+        "ZoneId": 139,
+        "X": 20425.38,
+        "Y": 12764.22,
+        "Z": 145.05,
+        "Yaw": 0,
+        "SubZoneId": 316
+    }
 ]
