@@ -72,13 +72,35 @@ public class GoldSetSubCommand : SubCommandBase
 
         var totalAmount = copperAmount * multiplier + silverAmount * 100 * multiplier + goldAmount * 10000 * multiplier;
 
+        // "set" gives the wanted total, so change the money by the difference
+        var isSet = triggerArgument == "set";
+        if (isSet)
+        {
+            var wantedAmount = goldAmount * 10000L + silverAmount * 100L + copperAmount;
+            var difference = wantedAmount - targetCharacter.Money;
+            if (wantedAmount < 0 || difference < int.MinValue || difference > int.MaxValue)
+            {
+                SendColorMessage(messageOutput, Color.Red, "Amount out of range");
+                return;
+            }
+
+            if (difference == 0)
+            {
+                SendMessage(messageOutput, $"{targetCharacter.Name} already has {goldAmount}g {silverAmount}s {copperAmount}c");
+                return;
+            }
+
+            totalAmount = (int)difference;
+        }
+
         if (totalAmount != 0)
         {
             targetCharacter.Money += totalAmount;
             targetCharacter.SendPacket(new SCItemTaskSuccessPacket(ItemTaskType.AutoLootDoodadItem,
                 [new MoneyChange(totalAmount)], []));
-            SendMessage(messageOutput,
-                $"Changed {targetCharacter.Name}'s money by {goldAmount}g {silverAmount}s {copperAmount}c");
+            SendMessage(messageOutput, isSet
+                ? $"Set {targetCharacter.Name}'s money to {goldAmount}g {silverAmount}s {copperAmount}c"
+                : $"Changed {targetCharacter.Name}'s money by {goldAmount}g {silverAmount}s {copperAmount}c");
             if (selfCharacter.Id != targetCharacter.Id)
             {
                 SendMessage(targetCharacter, messageOutput, $"[GM] {selfCharacter.Name} has changed your gold");
