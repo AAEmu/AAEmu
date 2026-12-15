@@ -26,6 +26,8 @@ namespace AAEmu.Game.Models.Game.Units;
 
 public class Slave : Unit
 {
+    private readonly object _tradePackDropLock = new();
+
     public override UnitTypeFlag TypeFlag { get => UnitTypeFlag.Slave; }
     public override BaseUnitType BaseUnitType => BaseUnitType.Slave;
     public override ModelPostureType ModelPostureType { get => ModelPostureType.TurretState; }
@@ -846,73 +848,76 @@ public class Slave : Unit
     /// <summary>
     /// Drops any trade packs carried by this slave as lootable doodads.
     /// </summary>
-    public bool DropCarriedTradePacks()
+    public virtual bool DropCarriedTradePacks()
     {
-        var droppedAny = false;
-        foreach (var doodad in AttachedDoodads)
+        lock (_tradePackDropLock)
         {
-            if (doodad.ItemId <= 0)
-                continue;
-
-            var droppedItem = ItemManager.Instance.GetItemByItemId(doodad.ItemId);
-            if (droppedItem is not Backpack backpackItem)
-                continue;
-
-            var putDownSkill = SkillManager.Instance.GetSkillTemplate(backpackItem.Template.UseSkillId);
-            foreach (var skillEffect in putDownSkill.Effects)
+            var droppedAny = false;
+            foreach (var doodad in AttachedDoodads)
             {
-                if (skillEffect.Template is not PutDownBackpackEffect putDownBackpackEffectTemplate)
+                if (doodad.ItemId <= 0)
                     continue;
 
-                var newDoodadId = putDownBackpackEffectTemplate.BackpackDoodadId;
-                var newDoodad = DoodadManager.Instance.Create(ParentWorld, 0, newDoodadId, null, true);
-                if (newDoodad == null)
+                var droppedItem = ItemManager.Instance.GetItemByItemId(doodad.ItemId);
+                if (droppedItem is not Backpack backpackItem)
+                    continue;
+
+                var putDownSkill = SkillManager.Instance.GetSkillTemplate(backpackItem.Template.UseSkillId);
+                foreach (var skillEffect in putDownSkill.Effects)
                 {
-                    Logger.Warn($"Dropped Doodad {newDoodadId}, from BackpackDoodadId could not be created");
-                    break;
-                }
-                newDoodad.IsPersistent = true;
-                newDoodad.Transform = doodad.Transform.CloneDetached();
-                newDoodad.Transform.Local.Translate(
-                    Random.Shared.NextSingle() * 2f - 1f,
-                    Random.Shared.NextSingle() * 2f - 1f,
-                    0f);
-                newDoodad.AttachPoint = AttachPointKind.None;
-                newDoodad.ItemId = droppedItem.Id;
-                newDoodad.ItemTemplateId = droppedItem.TemplateId;
-                newDoodad.UccId = droppedItem.UccId;
-                newDoodad.SetScale(1f);
-                newDoodad.PlantTime = DateTime.UtcNow;
-                newDoodad.Faction = FactionManager.Instance.GetFaction(FactionsEnum.Friendly);
+                    if (skillEffect.Template is not PutDownBackpackEffect putDownBackpackEffectTemplate)
+                        continue;
 
-                var floor = ParentWorld.Template.Floor.GetFloor(newDoodad.Transform.World.Position.X, newDoodad.Transform.World.Position.Y, newDoodad.Transform.World.Position.Z, FloorContext.Spawn);
-                var surface = WorldManager.Instance.GetWorld(doodad.Transform.InstanceId)?.Water?.GetWaterSurface(newDoodad.Transform.World.Position, out _) ?? 0f;
-                var depth = surface - floor;
-
-                newDoodad.Transform.Local.SetHeight(depth < 30f ? floor : Math.Max(floor, surface));
-
-                newDoodad.InitDoodad();
-                newDoodad.Spawn();
-                newDoodad.Save();
-
-                doodad.ItemTemplateId = 0;
-                doodad.ItemId = 0;
-
-                var funcs = DoodadManager.Instance.GetDoodadFuncs(doodad.FuncGroupId);
-                foreach (var phaseFunc in funcs)
-                {
-                    if (phaseFunc.FuncType == "DoodadFuncRecoverItem")
+                    var newDoodadId = putDownBackpackEffectTemplate.BackpackDoodadId;
+                    var newDoodad = DoodadManager.Instance.Create(ParentWorld, 0, newDoodadId, null, true);
+                    if (newDoodad == null)
                     {
-                        doodad.DoChangePhase(null, phaseFunc.NextPhase);
+                        Logger.Warn($"Dropped Doodad {newDoodadId}, from BackpackDoodadId could not be created");
                         break;
                     }
-                }
+                    newDoodad.IsPersistent = true;
+                    newDoodad.Transform = doodad.Transform.CloneDetached();
+                    newDoodad.Transform.Local.Translate(
+                        Random.Shared.NextSingle() * 2f - 1f,
+                        Random.Shared.NextSingle() * 2f - 1f,
+                        0f);
+                    newDoodad.AttachPoint = AttachPointKind.None;
+                    newDoodad.ItemId = droppedItem.Id;
+                    newDoodad.ItemTemplateId = droppedItem.TemplateId;
+                    newDoodad.UccId = droppedItem.UccId;
+                    newDoodad.SetScale(1f);
+                    newDoodad.PlantTime = DateTime.UtcNow;
+                    newDoodad.Faction = FactionManager.Instance.GetFaction(FactionsEnum.Friendly);
 
-                doodad.Save();
-                droppedAny = true;
+                    var floor = ParentWorld.Template.Floor.GetFloor(newDoodad.Transform.World.Position.X, newDoodad.Transform.World.Position.Y, newDoodad.Transform.World.Position.Z, FloorContext.Spawn);
+                    var surface = WorldManager.Instance.GetWorld(doodad.Transform.InstanceId)?.Water?.GetWaterSurface(newDoodad.Transform.World.Position, out _) ?? 0f;
+                    var depth = surface - floor;
+
+                    newDoodad.Transform.Local.SetHeight(depth < 30f ? floor : Math.Max(floor, surface));
+
+                    newDoodad.InitDoodad();
+                    newDoodad.Spawn();
+                    newDoodad.Save();
+
+                    doodad.ItemTemplateId = 0;
+                    doodad.ItemId = 0;
+
+                    var funcs = DoodadManager.Instance.GetDoodadFuncs(doodad.FuncGroupId);
+                    foreach (var phaseFunc in funcs)
+                    {
+                        if (phaseFunc.FuncType == "DoodadFuncRecoverItem")
+                        {
+                            doodad.DoChangePhase(null, phaseFunc.NextPhase);
+                            break;
+                        }
+                    }
+
+                    doodad.Save();
+                    droppedAny = true;
+                }
             }
+            return droppedAny;
         }
-        return droppedAny;
     }
 
     /// <summary>
