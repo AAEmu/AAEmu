@@ -1,4 +1,4 @@
-using AAEmu.Game.Models.Game;
+﻿using AAEmu.Game.Models.Game;
 using AAEmu.Game.Models.Game.Char;
 using AAEmu.Game.Utils.Scripts;
 
@@ -13,5 +13,6 @@ public interface ICommandManager
     void Register(string[] names, ICommand command);
     string UnAliasCommandName(string cmd);
     bool Handle(Character character, string text, out IMessageOutput messageOutput);
+    bool HandleServer(string text, IMessageOutput messageOutput);
     void Clear();
 }

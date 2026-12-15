@@ -172,6 +172,56 @@ public partial class CommandManager : Singleton<CommandManager>, ICommandManager
         return true;
     }
 
+    /// <summary>
+    /// Executes a command from the local server console. Commands that are only useful with an
+    /// in-game target implement <see cref="IServerCommand"/> as well as <see cref="ICommand"/>.
+    /// </summary>
+    public bool HandleServer(string text, IMessageOutput messageOutput)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+
+        var words = SplitCommandString(text);
+        var thisCommand = words.Length > 0 ? words[0].ToLower() : "";
+        _commands.TryGetValue(thisCommand, out var command);
+        if (command == null)
+        {
+            _commandAliases.TryGetValue(thisCommand, out var alias);
+            if (alias != null && alias != string.Empty)
+            {
+                _commands.TryGetValue(alias, out command);
+                thisCommand = alias;
+            }
+        }
+
+        if (command == null)
+            return false;
+
+        if (command is not IServerCommand serverCommand)
+        {
+            messageOutput.SendMessage(
+                $"Command '{thisCommand}' needs a target character and cannot run without one.");
+            return true;
+        }
+
+        var args = new string[words.Length - 1];
+        if (words.Length > 1)
+            Array.Copy(words, 1, args, 0, words.Length - 1);
+
+        try
+        {
+            serverCommand.Execute(args, messageOutput);
+        }
+        catch (Exception e)
+        {
+            Logger.Error(e.Message);
+            Logger.Error(e.StackTrace);
+            messageOutput.SendMessage(ChatType.System, e.Message, Color.Red);
+        }
+
+        return true;
+    }
+
     public void Clear()
     {
         _commands.Clear();

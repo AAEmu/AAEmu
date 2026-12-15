@@ -6,7 +6,7 @@ using NLog;
 
 namespace AAEmu.Game.Scripts.Commands;
 
-internal class ReloadConfigs : ICommand
+internal class ReloadConfigs : ICommand, IServerCommand
 {
     public string[] CommandNames { get; set; } = ["reloadconfig", "reload_configs", "reload_configurations"];
     private static Logger Logger { get; } = LogManager.GetCurrentClassLogger();
@@ -27,6 +27,11 @@ internal class ReloadConfigs : ICommand
     }
 
     public void Execute(Character character, string[] args, IMessageOutput messageOutput)
+    {
+        Execute(args, messageOutput);
+    }
+
+    public void Execute(string[] args, IMessageOutput messageOutput)
     {
         try
         {
