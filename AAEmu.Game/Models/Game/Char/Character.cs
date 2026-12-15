@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Data;
 using System.Drawing;
 
@@ -2160,6 +2160,7 @@ public partial class Character : Unit, ICharacter
                 Thread.Sleep(TimeSpan.FromMilliseconds(timeToDespawn)); // 10 minutes
                 if (token.IsCancellationRequested)
                     return;
+                mySlave.DropCarriedTradePacks();
                 ParentWorld.SlaveManager.RemoveAndDespawnAllActiveOwnedSlaves(this);
             }, token);
             mySlave.LeaveTask.Start();
