@@ -86,6 +86,7 @@ public class ConsoleCommandProcessorTests
 
         await Assert.That(harness.Processor.SelectedCharacter).IsEqualTo("Alice");
         await Assert.That(result.Contains("not online")).IsTrue();
+        await Assert.That(result.Contains("@server online *")).IsTrue();
     }
 
     [Test]
@@ -137,6 +138,7 @@ public class ConsoleCommandProcessorTests
         var result = harness.Processor.Process("@run Ghost online");
 
         await Assert.That(result.Contains("not online")).IsTrue();
+        await Assert.That(result.Contains("@server online *")).IsTrue();
         await Assert.That(harness.ExecutedCommands.Count).IsEqualTo(0);
     }
 

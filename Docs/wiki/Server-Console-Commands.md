@@ -16,7 +16,10 @@ console commands. Console commands use the command name **without** the in-game
 `/` prefix.
 
 Use the existing `online` GM command to list characters that are currently
-online; it also supports partial-name filtering in the console.
+online; it also supports partial-name filtering in the console. Use
+`@server online *` to print names regardless of which character is selected
+(or `online *` when a character is selected), since `online` without arguments
+only prints a count.
 
 ## Console commands
 
@@ -37,7 +40,7 @@ or `@run`.
 ## Examples
 
 ```text
-online
+@server online *
 @use Alice
 online *
 @run Bob kick_player Bob 1 reason
