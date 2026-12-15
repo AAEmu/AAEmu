@@ -30,6 +30,7 @@ Open source server software for ArcheAge written in `.NET`.
 
 - [Mini troubleshoot guide](Mini-troubleshoot-guide)
 - [FAQ](FAQ)
+- [Server console commands](Server-Console-Commands)
 
 ### Help and Support
 

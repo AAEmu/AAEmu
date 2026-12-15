@@ -46,12 +46,12 @@ public class Revive : ICommand
             }
             else
             {
-                character.SendMessage("Target is already alive");
+                messageOutput.SendMessage("Target is already alive");
             }
         }
         else
         {
-            character.SendMessage("Cannot revive this target");
+            messageOutput.SendMessage("Cannot revive this target");
         }
     }
 }

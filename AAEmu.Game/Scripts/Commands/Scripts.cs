@@ -10,7 +10,7 @@ using AAEmu.Game.Utils.Scripts;
 
 namespace AAEmu.Game.Scripts.Commands;
 
-public class Scripts : ICommand
+public class Scripts : ICommand, IServerCommand
 {
     public string[] CommandNames { get; set; } = ["scripts"];
 
@@ -31,9 +31,14 @@ public class Scripts : ICommand
 
     public void Execute(Character character, string[] args, IMessageOutput messageOutput)
     {
+        Execute(args, messageOutput);
+    }
+
+    public void Execute(string[] args, IMessageOutput messageOutput)
+    {
         if (args.Length == 0)
         {
-            character.SendMessage("[Scripts] Using: " + CommandManager.CommandPrefix + "scripts <action>");
+            messageOutput.SendMessage("[Scripts] Using: " + CommandManager.CommandPrefix + "scripts <action>");
             //character.SendMessage("[Scripts] Action: reload");
             return;
         }

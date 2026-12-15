@@ -37,18 +37,18 @@ public class ItemUnwrapSubCommand : SubCommandBase
 
         if (item == null)
         {
-            character.SendMessage($"No item could be found with Id: {itemId}");
+            messageOutput.SendMessage($"No item could be found with Id: {itemId}");
             return;
         }
 
         if (item.Template is not EquipItemTemplate equipItemTemplate)
         {
-            character.SendMessage($"Item @ITEM_NAME({item.TemplateId}) is not a equipment item, Id: {itemId}");
+            messageOutput.SendMessage($"Item @ITEM_NAME({item.TemplateId}) is not a equipment item, Id: {itemId}");
             return;
         }
 
         var newTime = DateTime.UtcNow;
-        character.SendMessage($"Item unwrap using {minutes}");
+        messageOutput.SendMessage($"Item unwrap using {minutes}");
         if (minutes >= 0 && equipItemTemplate.ChargeLifetime > 0)
         {
             newTime = newTime.AddMinutes(equipItemTemplate.ChargeLifetime * -1).AddMinutes(minutes);
@@ -71,6 +71,6 @@ public class ItemUnwrapSubCommand : SubCommandBase
             character.SendPacket(new SCSyncItemLifespanPacket(true, item.Id, item.TemplateId, item.UnpackTime));
         }
 
-        character.SendMessage($"Item @ITEM_NAME({item.TemplateId}) unwrap time set to {newTime}");
+        messageOutput.SendMessage($"Item @ITEM_NAME({item.TemplateId}) unwrap time set to {newTime}");
     }
 }
