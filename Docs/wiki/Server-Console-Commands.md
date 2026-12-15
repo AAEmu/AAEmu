@@ -15,12 +15,14 @@ Console input begins after the game server has started. Type `@help` to list the
 console commands. Console commands use the command name **without** the in-game
 `/` prefix.
 
+Use the existing `online` GM command to list characters that are currently
+online; it also supports partial-name filtering in the console.
+
 ## Console commands
 
 | Command | Description |
 | --- | --- |
 | `@help` or `@?` | List the console commands. |
-| `@players` or `@online` | List online character names. |
 | `@selected` or `@who` | Show the currently selected character. |
 | `@use <character>` or `@select <character>` | Select an online character for subsequent commands. |
 | `@unuse` or `@clear` | Clear the selected character. |
@@ -35,7 +37,7 @@ or `@run`.
 ## Examples
 
 ```text
-@players
+online
 @use Alice
 online *
 @run Bob kick_player Bob 1 reason

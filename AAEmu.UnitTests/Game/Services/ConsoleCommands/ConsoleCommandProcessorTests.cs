@@ -18,7 +18,6 @@ public class ConsoleCommandProcessorTests
         public Harness()
         {
             Processor = new ConsoleCommandProcessor(
-                () => OnlineCharacters,
                 name => OnlineCharacters.FirstOrDefault(character =>
                     string.Equals(character, name, StringComparison.OrdinalIgnoreCase)),
                 (character, command) =>
@@ -51,32 +50,19 @@ public class ConsoleCommandProcessorTests
 
         var result = harness.Processor.Process("@help");
 
-        await Assert.That(result.Contains("@players")).IsTrue();
+        await Assert.That(result.Contains("@players")).IsFalse();
         await Assert.That(result.Contains("@use <character>")).IsTrue();
         await Assert.That(result.Contains("@run <character> <command>")).IsTrue();
     }
 
     [Test]
-    public async Task Process_Players_ListsOnlineCharacters()
+    public async Task Process_Players_IsNotAConsoleCommand()
     {
         var harness = new Harness();
 
         var result = harness.Processor.Process("@players");
 
-        await Assert.That(result.Contains("Online characters (2)")).IsTrue();
-        await Assert.That(result.Contains("Alice")).IsTrue();
-        await Assert.That(result.Contains("Bob")).IsTrue();
-    }
-
-    [Test]
-    public async Task Process_PlayersWithNoOnlineCharacters_ReportsEmpty()
-    {
-        var harness = new Harness();
-        harness.OnlineCharacters.Clear();
-
-        var result = harness.Processor.Process("@players");
-
-        await Assert.That(result).IsEqualTo("No characters are online.");
+        await Assert.That(result.Contains("Unknown console command '@players'")).IsTrue();
     }
 
     [Test]

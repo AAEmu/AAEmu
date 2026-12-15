@@ -4,7 +4,6 @@ public sealed record ConsoleCommandExecutionResult(bool Handled, IReadOnlyList<s
 
 public sealed class ConsoleCommandProcessor
 {
-    private readonly Func<IReadOnlyList<string>> _getOnlineCharacters;
     private readonly Func<string, string> _resolveCharacterName;
     private readonly Func<string, string, ConsoleCommandExecutionResult> _executeAsCharacter;
     private readonly Func<string, ConsoleCommandExecutionResult> _executeServerCommand;
@@ -13,12 +12,10 @@ public sealed class ConsoleCommandProcessor
     public string SelectedCharacter => _selectedCharacter;
 
     public ConsoleCommandProcessor(
-        Func<IReadOnlyList<string>> getOnlineCharacters,
         Func<string, string> resolveCharacterName,
         Func<string, string, ConsoleCommandExecutionResult> executeAsCharacter,
         Func<string, ConsoleCommandExecutionResult> executeServerCommand)
     {
-        _getOnlineCharacters = getOnlineCharacters ?? throw new ArgumentNullException(nameof(getOnlineCharacters));
         _resolveCharacterName = resolveCharacterName ?? throw new ArgumentNullException(nameof(resolveCharacterName));
         _executeAsCharacter = executeAsCharacter ?? throw new ArgumentNullException(nameof(executeAsCharacter));
         _executeServerCommand = executeServerCommand ?? throw new ArgumentNullException(nameof(executeServerCommand));
@@ -47,9 +44,6 @@ public sealed class ConsoleCommandProcessor
             case "help":
             case "?":
                 return GetHelpText();
-            case "players":
-            case "online":
-                return FormatOnlineCharacters();
             case "selected":
             case "who":
                 return string.IsNullOrEmpty(_selectedCharacter)
@@ -80,7 +74,7 @@ public sealed class ConsoleCommandProcessor
 
         var resolved = _resolveCharacterName(name);
         if (string.IsNullOrEmpty(resolved))
-            return $"Character '{name}' is not online. Use @players to list online characters.";
+            return $"Character '{name}' is not online. Use the 'online' command to list online characters.";
 
         _selectedCharacter = resolved;
         return $"Using character '{resolved}' for GM commands.";
@@ -121,7 +115,7 @@ public sealed class ConsoleCommandProcessor
 
         var resolved = _resolveCharacterName(characterName);
         if (string.IsNullOrEmpty(resolved))
-            return $"Character '{characterName}' is not online. Use @players to list online characters.";
+            return $"Character '{characterName}' is not online. Use the 'online' command to list online characters.";
 
         return FormatResult(normalizedCommand, _executeAsCharacter(resolved, normalizedCommand));
     }
@@ -158,21 +152,11 @@ public sealed class ConsoleCommandProcessor
         return result;
     }
 
-    private string FormatOnlineCharacters()
-    {
-        var names = _getOnlineCharacters();
-        if (names == null || names.Count == 0)
-            return "No characters are online.";
-
-        return $"Online characters ({names.Count}): {string.Join(", ", names)}";
-    }
-
     private static string GetHelpText()
     {
         return """
                Console commands:
                  @help                                  Show this help
-                 @players                               List online characters
                  @selected                              Show the selected character
                  @use <character>                       Select the character used for GM commands
                  @unuse                                 Clear the selected character

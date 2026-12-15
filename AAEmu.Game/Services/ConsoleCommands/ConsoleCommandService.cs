@@ -19,7 +19,6 @@ public sealed class ConsoleCommandService : IHostedService
     public ConsoleCommandService()
     {
         _processor = new ConsoleCommandProcessor(
-            GetOnlineCharacterNames,
             ResolveCharacterName,
             ExecuteCommandAsCharacter,
             ExecuteServerCommand);
@@ -99,14 +98,6 @@ public sealed class ConsoleCommandService : IHostedService
                 System.Console.WriteLine($"Console command failed: {ex.Message}");
             }
         }
-    }
-
-    private static List<string> GetOnlineCharacterNames()
-    {
-        return WorldManager.Instance.GetAllCharacters()
-            .Select(character => character.Name)
-            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
-            .ToList();
     }
 
     private static string ResolveCharacterName(string name)
