@@ -14,6 +14,7 @@ public sealed class ConsoleCommandService : IHostedService
 
     private readonly ConsoleCommandProcessor _processor;
     private CancellationTokenSource _cancellationTokenSource;
+    private Task _readTask;
 
     public ConsoleCommandService()
     {
@@ -27,17 +28,34 @@ public sealed class ConsoleCommandService : IHostedService
     public Task StartAsync(CancellationToken cancellationToken)
     {
         _cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        _ = Task.Run(() => ReadLoopAsync(_cancellationTokenSource.Token), CancellationToken.None);
+        _readTask = Task.Run(() => ReadLoopAsync(_cancellationTokenSource.Token), CancellationToken.None);
         Logger.Info("Console command input enabled. Type @help for available console commands.");
         return Task.CompletedTask;
     }
 
-    public Task StopAsync(CancellationToken cancellationToken)
+    public async Task StopAsync(CancellationToken cancellationToken)
     {
         _cancellationTokenSource?.Cancel();
+        var readTask = _readTask;
+        _readTask = null;
+        if (readTask != null)
+        {
+            try
+            {
+                // Wait for the input loop so a command that is already running finishes before shutdown continues.
+                await readTask.WaitAsync(cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                Logger.Warn("Timed out while waiting for the console command to finish.");
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex, "Console input loop stopped with an error.");
+            }
+        }
         _cancellationTokenSource = null;
         Logger.Info("Console command input stopped.");
-        return Task.CompletedTask;
     }
 
     private async Task ReadLoopAsync(CancellationToken cancellationToken)

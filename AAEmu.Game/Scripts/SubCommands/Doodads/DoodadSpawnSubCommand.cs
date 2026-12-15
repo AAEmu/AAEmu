@@ -46,11 +46,11 @@ public class DoodadSpawnSubCommand : SubCommandBase
 
         if (parameters.ContainsKey("yaw"))
         {
-            character.SendMessage($"Doodad ObjId:{createdDoodad.ObjId}, Template:{unitTemplateId} spawned using yaw {newYaw.RadToDeg():0.#}° = {newYaw} rad");
+            messageOutput.SendMessage($"Doodad ObjId:{createdDoodad.ObjId}, Template:{unitTemplateId} spawned using yaw {newYaw.RadToDeg():0.#}° = {newYaw} rad");
         }
         else
         {
-            character.SendMessage($"Doodad ObjId:{createdDoodad.ObjId}, Template {unitTemplateId} spawned facing you, characters yaw {newYaw.RadToDeg():0.#}°");
+            messageOutput.SendMessage($"Doodad ObjId:{createdDoodad.ObjId}, Template {unitTemplateId} spawned facing you, characters yaw {newYaw.RadToDeg():0.#}°");
         }
     }
 }

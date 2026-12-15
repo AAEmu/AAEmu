@@ -117,13 +117,26 @@ public class CommandManagerHandleServerTests
     [Test]
     public async Task HandleServer_UnknownCommand_ReturnsFalse()
     {
-        var manager = CreateManager();
+        var manager = CreateManager(new FakeServerCommand { CommandNames = ["known"] });
         var output = new TestMessageOutput();
 
         var handled = manager.HandleServer("missing", output);
 
         await Assert.That(handled).IsFalse();
         await Assert.That(output.Received.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task HandleServer_NoCommandsLoaded_ReportsCompileRecoveryHint()
+    {
+        var manager = CreateManager();
+        var output = new TestMessageOutput();
+
+        var handled = manager.HandleServer("online", output);
+
+        await Assert.That(handled).IsFalse();
+        await Assert.That(output.Received.Count).IsEqualTo(1);
+        await Assert.That(output.Received[0].Contains("No commands have been loaded")).IsTrue();
     }
 
     [Test]

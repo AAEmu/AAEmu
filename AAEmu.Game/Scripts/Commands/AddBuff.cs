@@ -67,7 +67,7 @@ public class AddBuff : ICommand
             var tags = new List<uint>();
             if (goodBuffs.Count + badBuffs.Count + hiddenBuffs.Count > 0)
             {
-                character.SendMessage(
+                messageOutput.SendMessage(
                     $"[AddBuff] Listing buffs for {targetUnit.ObjId} - {targetUnit.Name} {userFriendlyName} !");
                 foreach (var b in goodBuffs)
                 {

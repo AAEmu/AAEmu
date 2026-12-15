@@ -96,7 +96,7 @@ public class CofferActions : ICommand
                         countName = string.Empty;
                     }
 
-                    character.SendMessage(
+                    messageOutput.SendMessage(
                         $"[|nd;@DOODAD_NAME({coffer.TemplateId})|r][{slotName}] |nb;{item.Id}|r {countName}|nn;{item.TemplateId}|r = @ITEM_NAME({item.TemplateId})");
                 }
 

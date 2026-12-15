@@ -35,7 +35,7 @@ public class Help : ICommand
                 character.AccessLevel)
             {
                 // deliberately the same error as command not found 
-                character.SendMessage("Help for: |cFFFFFFFF" + CommandManager.CommandPrefix + thisCommand +
+                messageOutput.SendMessage("Help for: |cFFFFFFFF" + CommandManager.CommandPrefix + thisCommand +
                                       "|r not available!");
             }
             else
@@ -44,21 +44,21 @@ public class Help : ICommand
                 if (cmd == null)
                 {
                     // deliberately the same error as insufficient rights 
-                    character.SendMessage("Help for: |cFFFFFFFF" + CommandManager.CommandPrefix + thisCommand +
+                    messageOutput.SendMessage("Help for: |cFFFFFFFF" + CommandManager.CommandPrefix + thisCommand +
                                           "|r not available!");
                     return;
                 }
 
                 var helpLineText = cmd.GetCommandLineHelp();
                 var helpText = cmd.GetCommandHelpText();
-                character.SendMessage("Help for: |cFFFFFFFF" + CommandManager.CommandPrefix + thisCommand + " " +
+                messageOutput.SendMessage("Help for: |cFFFFFFFF" + CommandManager.CommandPrefix + thisCommand + " " +
                                       helpLineText + "|r\n|cFF999999" + helpText + "|r");
             }
 
             return;
         }
 
-        character.SendMessage("|cFF80FFFFList of available GM Commands|r\n-------------------------\n");
+        messageOutput.SendMessage("|cFF80FFFFList of available GM Commands|r\n-------------------------\n");
         var list = CommandManager.Instance.GetCommandKeys();
         list.Sort();
         var characterAccessLevel = CharacterManager.Instance.GetEffectiveAccessLevel(character);
@@ -83,11 +83,11 @@ public class Help : ICommand
             var helpLineText = cmd.GetCommandLineHelp();
             if (helpLineText != string.Empty)
             {
-                character.SendMessage(CommandManager.CommandPrefix + command + " |cFF999999" + helpLineText + "|r");
+                messageOutput.SendMessage(CommandManager.CommandPrefix + command + " |cFF999999" + helpLineText + "|r");
             }
             else
             {
-                character.SendMessage(CommandManager.CommandPrefix + command);
+                messageOutput.SendMessage(CommandManager.CommandPrefix + command);
             }
         }
     }

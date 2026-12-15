@@ -164,7 +164,7 @@ public partial class CommandManager : Singleton<CommandManager>, ICommandManager
         }
         catch (Exception e)
         {
-            character.SendMessage(ChatType.System, e.Message, Color.Red);
+            messageOutput.SendMessage(ChatType.System, e.Message, Color.Red);
             Logger.Error(e.Message);
             Logger.Error(e.StackTrace);
         }
@@ -183,6 +183,28 @@ public partial class CommandManager : Singleton<CommandManager>, ICommandManager
 
         var words = SplitCommandString(text);
         var thisCommand = words.Length > 0 ? words[0].ToLower() : "";
+
+        if (_commands.Count <= 0)
+        {
+            // The console is the recovery path when a script reload clears the command list and compiling fails.
+            // Handle() has a similar fallback for administrators in game, but the local console has no character.
+            if (thisCommand == "scripts" && words.Length >= 2 &&
+                words[1].Equals("reload", StringComparison.OrdinalIgnoreCase))
+            {
+                Clear();
+                if (ScriptCompiler.Compile())
+                    messageOutput.SendMessage("[Scripts] Reload - Success");
+                else
+                    messageOutput.SendMessage(ChatType.System,
+                        "Reload - There were errors, please check the server logs for details !", Color.Red);
+                return true;
+            }
+
+            messageOutput.SendMessage(
+                "|cFFFF0000[Error] No commands have been loaded, this is usually because of compile errors. Try \"scripts reload\" after the issues have been fixed.|r");
+            return false;
+        }
+
         _commands.TryGetValue(thisCommand, out var command);
         if (command == null)
         {

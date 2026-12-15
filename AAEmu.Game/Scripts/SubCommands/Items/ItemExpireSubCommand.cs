@@ -34,7 +34,7 @@ public class ItemExpireSubCommand : SubCommandBase
 
         if (item == null)
         {
-            character.SendMessage($"No item could be found with Id: {itemId}");
+            messageOutput.SendMessage($"No item could be found with Id: {itemId}");
             return;
         }
 
@@ -43,13 +43,13 @@ public class ItemExpireSubCommand : SubCommandBase
         {
             item.ExpirationTime = newTime;
             character.SendPacket(new SCSyncItemLifespanPacket(true, item.Id, item.TemplateId, newTime));
-            character.SendMessage($"Item @ITEM_NAME({item.TemplateId})'s expire time updated to {newTime}");
+            messageOutput.SendMessage($"Item @ITEM_NAME({item.TemplateId})'s expire time updated to {newTime}");
         }
         else
         {
             item.ExpirationTime = DateTime.MinValue;
             character.SendPacket(new SCSyncItemLifespanPacket(false, item.Id, item.TemplateId, DateTime.MinValue));
-            character.SendMessage($"Item @ITEM_NAME({item.TemplateId})'s expire set to invalid");
+            messageOutput.SendMessage($"Item @ITEM_NAME({item.TemplateId})'s expire set to invalid");
         }
     }
 }

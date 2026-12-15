@@ -21,3 +21,4 @@ MySQL setup and configuration files.
 - [Home](Home)
 - [Installation & Setup](Installation-&-Setup)
 - [Aspire Development Guide](Aspire-Development-Guide)
+- [Server Console Commands](Server-Console-Commands)
