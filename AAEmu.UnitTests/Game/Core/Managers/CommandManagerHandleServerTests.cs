@@ -137,6 +137,20 @@ public class CommandManagerHandleServerTests
         await Assert.That(handled).IsFalse();
         await Assert.That(output.Received.Count).IsEqualTo(1);
         await Assert.That(output.Received[0].Contains("No commands have been loaded")).IsTrue();
+        await Assert.That(output.Received[0].Contains("scripts reload force")).IsTrue();
+    }
+
+    [Test]
+    public async Task HandleServer_NoCommandsLoaded_ScriptsReloadWithoutForce_StaysInErrorPath()
+    {
+        var manager = CreateManager();
+        var output = new TestMessageOutput();
+
+        var handled = manager.HandleServer("scripts reload", output);
+
+        await Assert.That(handled).IsFalse();
+        await Assert.That(output.Received.Count).IsEqualTo(1);
+        await Assert.That(output.Received[0].Contains("scripts reload force")).IsTrue();
     }
 
     [Test]

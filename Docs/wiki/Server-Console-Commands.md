@@ -63,9 +63,11 @@ The in-game `/` prefix is not used in console input. For example, run
 ## Reload recovery
 
 If a script reload fails to compile, the command list can be empty. The console
-keeps a recovery path for this case: enter `@server scripts reload` (or
-`scripts reload` with no character selected) after fixing the script errors to
-compile the commands again.
+keeps the same hardcoded recovery path as the in-game `/scripts reload force`
+command: enter `@server scripts reload force` (or `scripts reload force` with
+no character selected) after fixing the script errors to compile the commands
+again. A normal `scripts reload` runs the `scripts` command and is only
+available when commands have already been loaded.
 
 During shutdown, a console command that is already running is allowed to finish
 before the console input service completes its stop.

@@ -186,22 +186,23 @@ public partial class CommandManager : Singleton<CommandManager>, ICommandManager
 
         if (_commands.Count <= 0)
         {
-            // The console is the recovery path when a script reload clears the command list and compiling fails.
-            // Handle() has a similar fallback for administrators in game, but the local console has no character.
-            if (thisCommand == "scripts" && words.Length >= 2 &&
-                words[1].Equals("reload", StringComparison.OrdinalIgnoreCase))
+            // Match the in-game hardcoded recovery alias: only "scripts reload force" bypasses the
+            // command script, while a normal "scripts reload" must go through the scripts command.
+            if (thisCommand == "scripts" && words.Length == 3 &&
+                words[1].Equals("reload", StringComparison.OrdinalIgnoreCase) &&
+                words[2].Equals("force", StringComparison.OrdinalIgnoreCase))
             {
                 Clear();
                 if (ScriptCompiler.Compile())
-                    messageOutput.SendMessage("[Scripts] Reload - Success");
+                    messageOutput.SendMessage("[Force Scripts Reload] Success");
                 else
                     messageOutput.SendMessage(ChatType.System,
-                        "Reload - There were errors, please check the server logs for details !", Color.Red);
+                        "[Force Scripts Reload] There were errors !", Color.Red);
                 return true;
             }
 
             messageOutput.SendMessage(
-                "|cFFFF0000[Error] No commands have been loaded, this is usually because of compile errors. Try \"scripts reload\" after the issues have been fixed.|r");
+                "|cFFFF0000[Error] No commands have been loaded, this is usually because of compile errors. Try \"scripts reload force\" after the issues have been fixed.|r");
             return false;
         }
 
