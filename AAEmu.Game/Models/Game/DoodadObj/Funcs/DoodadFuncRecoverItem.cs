@@ -19,6 +19,13 @@ public class DoodadFuncRecoverItem : DoodadFuncTemplate
         var character = (Character)caster;
         var addedItem = false;
         var item = ItemManager.Instance.GetItemByItemId(owner?.ItemId ?? 0);
+        // Item ids get re-used, a link whose item has a different template points at an unrelated item
+        if (item != null && owner.ItemTemplateId != 0 && item.TemplateId != owner.ItemTemplateId)
+        {
+            Logger.Warn($"DoodadFuncRecoverItem: Doodad {owner.ObjId} (DbId {owner.DbId}) links item {item.Id} with template {item.TemplateId}, expected template {owner.ItemTemplateId}");
+            item = null;
+        }
+
         if (owner?.ItemId > 0)
         {
             if (item != null)
@@ -73,6 +80,13 @@ public class DoodadFuncRecoverItem : DoodadFuncTemplate
                     if (character.Inventory.Bag.AddOrMoveExistingItem(ItemTaskType.RecoverDoodadItem, item))
                         addedItem = true;
                 }
+            }
+            else
+            {
+                // The linked item no longer exists (all player items are loaded at startup), clear the dead link
+                // so the slot can be used again
+                Logger.Warn($"DoodadFuncRecoverItem: Doodad {owner.ObjId} (DbId {owner.DbId}) references missing item {owner.ItemId} (template {owner.ItemTemplateId}), clearing it");
+                addedItem = true;
             }
         }
         else if (owner?.ItemTemplateId > 0)
