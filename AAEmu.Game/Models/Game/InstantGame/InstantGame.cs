@@ -190,12 +190,7 @@ public partial class InstantGame
 
     public async Task EndGame()
     {
-        // A score win marks the winning corps before it gets here, otherwise the playing time ran out
-        var endingReason = _corps1Result.State == VictoryState.Win || _corps2Result.State == VictoryState.Win
-            ? BattlefieldEndingReason.AchievementScore
-            : SetTimeOverResult();
-
-        SendResult(endingReason);
+        SendResult();
         await Task.Delay(_battlefield.RuleSet.TimeEnding * 60 * 1000);
         DestroyInstantGame();
     }
@@ -217,8 +212,16 @@ public partial class InstantGame
         return BattlefieldEndingReason.TimeoverCompareScore;
     }
 
-    private void SendResult(BattlefieldEndingReason endingReason)
+    /// <summary>
+    /// Sets the final result and sends it to the players
+    /// </summary>
+    internal void SendResult()
     {
+        // A score win marks the winning corps before it gets here, otherwise the playing time ran out
+        var endingReason = _corps1Result.State == VictoryState.Win || _corps2Result.State == VictoryState.Win
+            ? BattlefieldEndingReason.AchievementScore
+            : SetTimeOverResult();
+
         BroadcastPacket(new SCInstantGameEndPacket(_zoneInstanceId, endingReason,
             _corps1Result,
             _corps2Result));

@@ -150,19 +150,6 @@ public sealed class InstantGameTests
         arena.Game.OnKill(victim, new OnKillArgs { Killer = killer, Victim = victim });
     }
 
-    private static async Task<bool> WaitFor(Func<bool> condition, int timeoutMs = 3000)
-    {
-        var until = DateTime.UtcNow.AddMilliseconds(timeoutMs);
-        while (DateTime.UtcNow < until)
-        {
-            if (condition())
-                return true;
-            await Task.Delay(25);
-        }
-
-        return condition();
-    }
-
     [Test]
     public async Task OnKill_VictoryScoreZero_DoesNotEndMatch()
     {
@@ -183,10 +170,10 @@ public sealed class InstantGameTests
         var arena = CreateArena(victoryScore: 60);
         arena.Corps2Result.Members[0].Score = 30;
 
-        // Time-out: no corps has won by score
-        _ = arena.Game.EndGame();
+        // Time-out: no corps has won by score. Only the result part of EndGame, without its delayed world cleanup
+        arena.Game.SendResult();
 
-        await Assert.That(await WaitFor(() => arena.Received(SCOffsets.SCInstantGameEndPacket).Count == 1)).IsTrue();
+        await Assert.That(arena.Received(SCOffsets.SCInstantGameEndPacket).Count).IsEqualTo(1);
         var end = arena.Received(SCOffsets.SCInstantGameEndPacket)[0];
         await Assert.That((BattlefieldEndingReason)end[8]).IsEqualTo(BattlefieldEndingReason.TimeoverCompareScore);
         await Assert.That(arena.Corps2Result.State).IsEqualTo(VictoryState.Win);
@@ -198,9 +185,9 @@ public sealed class InstantGameTests
     {
         var arena = CreateArena(victoryScore: 60);
 
-        _ = arena.Game.EndGame();
+        arena.Game.SendResult();
 
-        await Assert.That(await WaitFor(() => arena.Received(SCOffsets.SCInstantGameEndPacket).Count == 1)).IsTrue();
+        await Assert.That(arena.Received(SCOffsets.SCInstantGameEndPacket).Count).IsEqualTo(1);
         var end = arena.Received(SCOffsets.SCInstantGameEndPacket)[0];
         await Assert.That((BattlefieldEndingReason)end[8]).IsEqualTo(BattlefieldEndingReason.TimeoverDraw);
         await Assert.That(arena.Corps1Result.State).IsEqualTo(VictoryState.Draw);
