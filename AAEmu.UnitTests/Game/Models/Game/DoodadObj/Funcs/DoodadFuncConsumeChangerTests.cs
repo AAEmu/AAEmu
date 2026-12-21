@@ -77,6 +77,36 @@ public sealed class DoodadFuncConsumeChangerTests
         await Assert.That(pack.SlotType).IsEqualTo(SlotType.Equipment);
     }
 
+    [Test]
+    public async Task Use_TwoPlayersStoreIntoSameSlotAtOnce_OnlyOnePackLeavesItsOwner()
+    {
+        // Skill tasks run on the thread pool, so two players can finish storing into the same slot at the same moment
+        const int rounds = 300;
+        var func = CreateFunc();
+        for (var round = 0; round < rounds; round++)
+        {
+            // New character and item ids every round, containers are registered per character id
+            var firstId = 1 + (uint)round * 2;
+            var first = _scope.CreateCharacter(firstId, 100 + firstId);
+            var second = _scope.CreateCharacter(firstId + 1, 101 + firstId);
+            var firstPack = WearPack(first, 10_000 + firstId);
+            var secondPack = WearPack(second, 10_001 + firstId);
+            var slot = new Doodad();
+
+            using var start = new Barrier(2);
+            var a = Task.Factory.StartNew(() => { start.SignalAndWait(); func.Use(first, slot, 0); }, TaskCreationOptions.LongRunning);
+            var b = Task.Factory.StartNew(() => { start.SignalAndWait(); func.Use(second, slot, 0); }, TaskCreationOptions.LongRunning);
+            await Task.WhenAll(a, b);
+
+            // The slot links exactly one pack, and only that pack was taken from its owner
+            var stored = slot.ItemId == firstPack.Id ? firstPack : secondPack;
+            var kept = stored == firstPack ? secondPack : firstPack;
+            await Assert.That(slot.ItemId).IsEqualTo(stored.Id);
+            await Assert.That(stored.SlotType).IsEqualTo(SlotType.System);
+            await Assert.That(kept.SlotType).IsEqualTo(SlotType.Equipment);
+        }
+    }
+
     private static DoodadFuncConsumeChanger CreateFunc() =>
         new() { Id = FuncId, SlotId = (uint)EquipmentItemSlot.Backpack, Count = 1 };
 
