@@ -27,7 +27,12 @@ public class RecoverItem : IWorldInteraction
                 if (template is DoodadFuncRecoverItem doodadFuncRecoverItemTemplate)
                 {
                     // Execute DoodadFuncRecoverItem
+                    doodad.ToNextPhase = false;
                     doodadFuncRecoverItemTemplate.Use(caster, doodad, skillId);
+                    // Only remove the doodad if the item was really recovered, Delete() would also destroy an item
+                    // that is still in the System container
+                    if (!doodad.ToNextPhase)
+                        break;
                     // Move to next phase to remove the doodad
                     //doodad.DoPhaseFuncs(caster, -1);
                     doodad.Delete();
