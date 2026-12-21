@@ -83,6 +83,73 @@ public sealed class InventoryClientMoveTests
         await Assert.That(item.SlotType).IsEqualTo(SlotType.System);
     }
 
+    [Test]
+    [Arguments(SlotType.System)]
+    [Arguments(SlotType.Mail)]
+    [Arguments(SlotType.Auction)]
+    public async Task SwapCofferItems_ItemClaimedInInventoryButHeldElsewhere_IsRefused(SlotType heldIn)
+    {
+        var player = _scope.CreateCharacter(1, 100);
+        player.Inventory.Warehouse.ContainerSize = 50;
+        var item = CreateItem(5000);
+        GetContainer(player, heldIn).AddOrMoveExistingItem(ItemTaskType.Invalid, item);
+
+        // The client claims the item is in its bag, the guard must look at the container that really holds it
+        var moved = player.Inventory.SwapCofferItems(item.Id, 0, SlotType.Inventory, (byte)item.Slot, SlotType.Bank, 0, 0);
+
+        await Assert.That(moved).IsFalse();
+        await Assert.That(item.SlotType).IsEqualTo(heldIn);
+    }
+
+    [Test]
+    [Arguments(SlotType.System)]
+    [Arguments(SlotType.Mail)]
+    [Arguments(SlotType.Auction)]
+    public async Task SplitCofferItems_ItemClaimedInInventoryButHeldElsewhere_IsRefused(SlotType heldIn)
+    {
+        var player = _scope.CreateCharacter(1, 100);
+        player.Inventory.Warehouse.ContainerSize = 50;
+        var item = CreateItem(5000);
+        GetContainer(player, heldIn).AddOrMoveExistingItem(ItemTaskType.Invalid, item);
+
+        var moved = player.Inventory.SplitCofferItems(1, item.Id, 0, SlotType.Inventory, (byte)item.Slot, SlotType.Bank, 0, 0);
+
+        await Assert.That(moved).IsFalse();
+        await Assert.That(item.SlotType).IsEqualTo(heldIn);
+    }
+
+    [Test]
+    public async Task SwapCofferItems_TargetItemHeldElsewhere_IsRefused()
+    {
+        var player = _scope.CreateCharacter(1, 100);
+        player.Inventory.Warehouse.ContainerSize = 50;
+        var item = CreateItem(5000);
+        player.Inventory.Bag.AddOrMoveExistingItem(ItemTaskType.Invalid, item);
+        var attachment = CreateItem(5001);
+        player.Inventory.MailAttachments.AddOrMoveExistingItem(ItemTaskType.Invalid, attachment);
+
+        // The client names a mail attachment as the item to swap with
+        var moved = player.Inventory.SwapCofferItems(item.Id, attachment.Id, SlotType.Inventory, (byte)item.Slot, SlotType.Bank, (byte)attachment.Slot, 0);
+
+        await Assert.That(moved).IsFalse();
+        await Assert.That(item.SlotType).IsEqualTo(SlotType.Inventory);
+        await Assert.That(attachment.SlotType).IsEqualTo(SlotType.Mail);
+    }
+
+    [Test]
+    public async Task SwapCofferItems_BagToWarehouse_StillMoves()
+    {
+        var player = _scope.CreateCharacter(1, 100);
+        player.Inventory.Warehouse.ContainerSize = 50;
+        var item = CreateItem(5000);
+        player.Inventory.Bag.AddOrMoveExistingItem(ItemTaskType.Invalid, item);
+
+        var moved = player.Inventory.SwapCofferItems(item.Id, 0, SlotType.Inventory, (byte)item.Slot, SlotType.Bank, 0, 0);
+
+        await Assert.That(moved).IsTrue();
+        await Assert.That(item.SlotType).IsEqualTo(SlotType.Bank);
+    }
+
     private Item CreateItem(ulong id) =>
         _scope.CreateItem(id, new ItemTemplate { Id = 31000, Name = "Material", BindType = ItemBindType.Normal, MaxCount = 1 });
 
