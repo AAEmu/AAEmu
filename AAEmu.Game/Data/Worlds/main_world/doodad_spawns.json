@@ -388577,5 +388577,1072 @@
       "Pitch": 0.0,
       "Yaw": -44.0010033
     }
+  },
+  {
+    "UnitId": 532, // Carpentry Workbench, Falcorth Plains
+    "Position": {
+      "X": 23228.77,
+      "Y": 9368.85,
+      "Z": 638.603,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -31.0014534
+    }
+  },
+  {
+    "UnitId": 560, // Leather Workbench, Falcorth Plains
+    "Position": {
+      "X": 23225.25,
+      "Y": 9378.04,
+      "Z": 638.603,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -31.0014534
+    }
+  },
+  {
+    "UnitId": 558, // Sawmill Station, Falcorth Plains
+    "Position": {
+      "X": 23225.81,
+      "Y": 9370.42,
+      "Z": 638.603,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 149.993378
+    }
+  },
+  {
+    "UnitId": 557, // Smelter, Falcorth Plains
+    "Position": {
+      "X": 23228.29,
+      "Y": 9374.23,
+      "Z": 638.603,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -30.0010014
+    }
+  },
+  {
+    "UnitId": 559, // Stonemason Workbench, Falcorth Plains
+    "Position": {
+      "X": 23231.53,
+      "Y": 9373.41,
+      "Z": 638.603,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -28.9992714
+    }
+  },
+  {
+    "UnitId": 561, // Weaving Loom, Falcorth Plains
+    "Position": {
+      "X": 23222.32,
+      "Y": 9377.58,
+      "Z": 638.55,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 54.99954
+    }
+  },
+  {
+    "UnitId": 520, // Anvil, Mahadevi
+    "Position": {
+      "X": 19213.94,
+      "Y": 8414.85,
+      "Z": 205.023,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -26.000103
+    }
+  },
+  {
+    "UnitId": 522, // Cloth Armor Form, Mahadevi
+    "Position": {
+      "X": 19190.25,
+      "Y": 8489.12,
+      "Z": 205.063,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -122.002426
+    }
+  },
+  {
+    "UnitId": 522, // Cloth Armor Form, Mahadevi
+    "Position": {
+      "X": 19190.8,
+      "Y": 8493.88,
+      "Z": 205.063,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -64.00055
+    }
+  },
+  {
+    "UnitId": 522, // Cloth Armor Form, Mahadevi
+    "Position": {
+      "X": 19206.39,
+      "Y": 8425.06,
+      "Z": 205.058,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -26.9989071
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, Mahadevi
+    "Position": {
+      "X": 19191.45,
+      "Y": 8472.31,
+      "Z": 205.063,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -15.9989939
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, Mahadevi
+    "Position": {
+      "X": 19287.83,
+      "Y": 8475.37,
+      "Z": 205.064,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, Mahadevi
+    "Position": {
+      "X": 19443.68,
+      "Y": 8507.6,
+      "Z": 208.751,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 1972, // Leather Armor Form, Mahadevi
+    "Position": {
+      "X": 19196.1,
+      "Y": 8413.39,
+      "Z": 205.104,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 94.99809
+    }
+  },
+  {
+    "UnitId": 1972, // Leather Armor Form, Mahadevi
+    "Position": {
+      "X": 19205.13,
+      "Y": 8425.66,
+      "Z": 205.075,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -20.00025
+    }
+  },
+  {
+    "UnitId": 6312, // Paper Press, Mahadevi
+    "Position": {
+      "X": 19044.93,
+      "Y": 8580.59,
+      "Z": 226.332,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -66.9986649
+    }
+  },
+  {
+    "UnitId": 6312, // Paper Press, Mahadevi
+    "Position": {
+      "X": 19241.35,
+      "Y": 8507.57,
+      "Z": 204.95,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -71.00045
+    }
+  },
+  {
+    "UnitId": 521, // Plate Armor Form, Mahadevi
+    "Position": {
+      "X": 19207.53,
+      "Y": 8424.49,
+      "Z": 205.073,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -30.0010014
+    }
+  },
+  {
+    "UnitId": 6311, // Printing Press, Mahadevi
+    "Position": {
+      "X": 19049.88,
+      "Y": 8578.69,
+      "Z": 226.376,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 21.9991512
+    }
+  },
+  {
+    "UnitId": 6311, // Printing Press, Mahadevi
+    "Position": {
+      "X": 19242.56,
+      "Y": 8512.95,
+      "Z": 204.889,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -158.000412
+    }
+  },
+  {
+    "UnitId": 568, // Alchemy Table, Sanddeep
+    "Position": {
+      "X": 8880.44,
+      "Y": 8261.29,
+      "Z": 154.138,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 42.00134
+    }
+  },
+  {
+    "UnitId": 568, // Alchemy Table, Sanddeep
+    "Position": {
+      "X": 8882.54,
+      "Y": 8262.94,
+      "Z": 154.138,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 42.00134
+    }
+  },
+  {
+    "UnitId": 520, // Anvil, Sanddeep
+    "Position": {
+      "X": 8888.81,
+      "Y": 8219.56,
+      "Z": 158.589,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 105.001091
+    }
+  },
+  {
+    "UnitId": 520, // Anvil, Sanddeep
+    "Position": {
+      "X": 8944.7,
+      "Y": 8257.51,
+      "Z": 154.514,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -45.9996719
+    }
+  },
+  {
+    "UnitId": 520, // Anvil, Sanddeep
+    "Position": {
+      "X": 8950.6,
+      "Y": 8262.24,
+      "Z": 154.829,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 116.000053
+    }
+  },
+  {
+    "UnitId": 520, // Anvil, Sanddeep
+    "Position": {
+      "X": 8951.97,
+      "Y": 8256.1,
+      "Z": 154.821,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 168.994644
+    }
+  },
+  {
+    "UnitId": 566, // Archeum Workbench, Sanddeep
+    "Position": {
+      "X": 8877.2,
+      "Y": 8258.35,
+      "Z": 154.096,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 38.0004
+    }
+  },
+  {
+    "UnitId": 566, // Archeum Workbench, Sanddeep
+    "Position": {
+      "X": 8947.58,
+      "Y": 8248.83,
+      "Z": 154.311,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 135.002182
+    }
+  },
+  {
+    "UnitId": 566, // Archeum Workbench, Sanddeep
+    "Position": {
+      "X": 8949.74,
+      "Y": 8246.86,
+      "Z": 154.311,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 135.002182
+    }
+  },
+  {
+    "UnitId": 532, // Carpentry Workbench, Sanddeep
+    "Position": {
+      "X": 8925.33,
+      "Y": 8209.56,
+      "Z": 158.641,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 48.00176
+    }
+  },
+  {
+    "UnitId": 522, // Cloth Armor Form, Sanddeep
+    "Position": {
+      "X": 8887.03,
+      "Y": 8224.34,
+      "Z": 158.589,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 103.001572
+    }
+  },
+  {
+    "UnitId": 522, // Cloth Armor Form, Sanddeep
+    "Position": {
+      "X": 8961.32,
+      "Y": 8231.24,
+      "Z": 154.751,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -21.9991512
+    }
+  },
+  {
+    "UnitId": 522, // Cloth Armor Form, Sanddeep
+    "Position": {
+      "X": 8962.39,
+      "Y": 8230.49,
+      "Z": 155.053,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -44.0010033
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, Sanddeep
+    "Position": {
+      "X": 8867.49,
+      "Y": 8272.5,
+      "Z": 154.216,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 38.0004
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, Sanddeep
+    "Position": {
+      "X": 8872.84,
+      "Y": 8270.18,
+      "Z": 154.217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 98.9987946
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, Sanddeep
+    "Position": {
+      "X": 8885.64,
+      "Y": 8233.83,
+      "Z": 158.581,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 61.00199
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, Sanddeep
+    "Position": {
+      "X": 8888.01,
+      "Y": 8232.94,
+      "Z": 158.547,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 39.00056
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, Sanddeep
+    "Position": {
+      "X": 8903.74,
+      "Y": 8245.52,
+      "Z": 158.676,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 31.0014534
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, Sanddeep
+    "Position": {
+      "X": 9067.12,
+      "Y": 8390.83,
+      "Z": 164.368,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 143.003082
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, Sanddeep
+    "Position": {
+      "X": 9069.87,
+      "Y": 8393.08,
+      "Z": 164.275,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 101.000969
+    }
+  },
+  {
+    "UnitId": 564, // Handicraft Kiln, Sanddeep
+    "Position": {
+      "X": 8932.69,
+      "Y": 8211.8,
+      "Z": 158.641,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -132.997314
+    }
+  },
+  {
+    "UnitId": 564, // Handicraft Kiln, Sanddeep
+    "Position": {
+      "X": 8943.65,
+      "Y": 8261.98,
+      "Z": 154.809,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 131.002518
+    }
+  },
+  {
+    "UnitId": 564, // Handicraft Kiln, Sanddeep
+    "Position": {
+      "X": 8947.07,
+      "Y": 8266.14,
+      "Z": 154.809,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 48.9990273
+    }
+  },
+  {
+    "UnitId": 1972, // Leather Armor Form, Sanddeep
+    "Position": {
+      "X": 8887.33,
+      "Y": 8223.14,
+      "Z": 158.589,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 104.001427
+    }
+  },
+  {
+    "UnitId": 1972, // Leather Armor Form, Sanddeep
+    "Position": {
+      "X": 8960.34,
+      "Y": 8223.71,
+      "Z": 154.618,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -162.009323
+    }
+  },
+  {
+    "UnitId": 1972, // Leather Armor Form, Sanddeep
+    "Position": {
+      "X": 8961.98,
+      "Y": 8224.56,
+      "Z": 155.033,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -139.000641
+    }
+  },
+  {
+    "UnitId": 560, // Leather Workbench, Sanddeep
+    "Position": {
+      "X": 8966.64,
+      "Y": 8224.97,
+      "Z": 155.795,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 89.0015
+    }
+  },
+  {
+    "UnitId": 560, // Leather Workbench, Sanddeep
+    "Position": {
+      "X": 8966.96,
+      "Y": 8229.49,
+      "Z": 155.674,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 89.0015
+    }
+  },
+  {
+    "UnitId": 521, // Plate Armor Form, Sanddeep
+    "Position": {
+      "X": 8887.65,
+      "Y": 8221.96,
+      "Z": 158.589,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 105.001091
+    }
+  },
+  {
+    "UnitId": 521, // Plate Armor Form, Sanddeep
+    "Position": {
+      "X": 8939.51,
+      "Y": 8258.64,
+      "Z": 154.386,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 40.0000954
+    }
+  },
+  {
+    "UnitId": 521, // Plate Armor Form, Sanddeep
+    "Position": {
+      "X": 8940.63,
+      "Y": 8259.38,
+      "Z": 154.4,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 40.0000954
+    }
+  },
+  {
+    "UnitId": 558, // Sawmill Station, Sanddeep
+    "Position": {
+      "X": 8943.06,
+      "Y": 8254.4,
+      "Z": 154.42,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 42.99945
+    }
+  },
+  {
+    "UnitId": 558, // Sawmill Station, Sanddeep
+    "Position": {
+      "X": 8946.89,
+      "Y": 8250.72,
+      "Z": 154.566,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 44.0010033
+    }
+  },
+  {
+    "UnitId": 557, // Smelter, Sanddeep
+    "Position": {
+      "X": 8956.46,
+      "Y": 8256.27,
+      "Z": 154.821,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 137.000076
+    }
+  },
+  {
+    "UnitId": 559, // Stonemason Workbench, Sanddeep
+    "Position": {
+      "X": 8955.54,
+      "Y": 8252.18,
+      "Z": 154.829,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.000641
+    }
+  },
+  {
+    "UnitId": 561, // Weaving Loom, Sanddeep
+    "Position": {
+      "X": 8968.52,
+      "Y": 8225.03,
+      "Z": 156.503,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 88.0006256
+    }
+  },
+  {
+    "UnitId": 561, // Weaving Loom, Sanddeep
+    "Position": {
+      "X": 8968.96,
+      "Y": 8229.48,
+      "Z": 156.503,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 89.0015
+    }
+  },
+  {
+    "UnitId": 532, // Carpentry Workbench, Solzreed Peninsula
+    "Position": {
+      "X": 14341.54,
+      "Y": 15516.29,
+      "Z": 152.795,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -51.9995842
+    }
+  },
+  {
+    "UnitId": 560, // Leather Workbench, Solzreed Peninsula
+    "Position": {
+      "X": 14339.93,
+      "Y": 15518.23,
+      "Z": 152.928,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -51.9995842
+    }
+  },
+  {
+    "UnitId": 558, // Sawmill Station, Solzreed Peninsula
+    "Position": {
+      "X": 14343.41,
+      "Y": 15514.01,
+      "Z": 152.795,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -51.9995842
+    }
+  },
+  {
+    "UnitId": 557, // Smelter, Solzreed Peninsula
+    "Position": {
+      "X": 14354.41,
+      "Y": 15498.5,
+      "Z": 152.805,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -48.00176
+    }
+  },
+  {
+    "UnitId": 559, // Stonemason Workbench, Solzreed Peninsula
+    "Position": {
+      "X": 14350.49,
+      "Y": 15497.23,
+      "Z": 152.81,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -50.00026
+    }
+  },
+  {
+    "UnitId": 561, // Weaving Loom, Solzreed Peninsula
+    "Position": {
+      "X": 14337.38,
+      "Y": 15516.49,
+      "Z": 152.928,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 34.99917
+    }
+  },
+  {
+    "UnitId": 568, // Alchemy Table, White Arden
+    "Position": {
+      "X": 10634.21,
+      "Y": 13231.27,
+      "Z": 234.098,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 98.9987946
+    }
+  },
+  {
+    "UnitId": 520, // Anvil, White Arden
+    "Position": {
+      "X": 10579.98,
+      "Y": 13214.56,
+      "Z": 233.819,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -61.00199
+    }
+  },
+  {
+    "UnitId": 566, // Archeum Workbench, White Arden
+    "Position": {
+      "X": 10626.63,
+      "Y": 13250.27,
+      "Z": 234.315,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 142.00206
+    }
+  },
+  {
+    "UnitId": 532, // Carpentry Workbench, White Arden
+    "Position": {
+      "X": 10608.98,
+      "Y": 13195.27,
+      "Z": 232.983,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -98.0023
+    }
+  },
+  {
+    "UnitId": 522, // Cloth Armor Form, White Arden
+    "Position": {
+      "X": 10585.8,
+      "Y": 13206.75,
+      "Z": 233.849,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 162.009323
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, White Arden
+    "Position": {
+      "X": 10627.83,
+      "Y": 13244.72,
+      "Z": 234.353,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 18.9995918
+    }
+  },
+  {
+    "UnitId": 564, // Handicraft Kiln, White Arden
+    "Position": {
+      "X": 10593.0,
+      "Y": 13201.36,
+      "Z": 233.884,
+      "Roll": 2.48792672,
+      "Pitch": 1.67678893,
+      "Yaw": -102.963959
+    }
+  },
+  {
+    "UnitId": 1972, // Leather Armor Form, White Arden
+    "Position": {
+      "X": 10587.27,
+      "Y": 13206.62,
+      "Z": 233.896,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 171.000381
+    }
+  },
+  {
+    "UnitId": 560, // Leather Workbench, White Arden
+    "Position": {
+      "X": 10582.75,
+      "Y": 13223.88,
+      "Z": 233.846,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -92.00197
+    }
+  },
+  {
+    "UnitId": 521, // Plate Armor Form, White Arden
+    "Position": {
+      "X": 10580.63,
+      "Y": 13215.86,
+      "Z": 233.895,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 101.000969
+    }
+  },
+  {
+    "UnitId": 558, // Sawmill Station, White Arden
+    "Position": {
+      "X": 10600.36,
+      "Y": 13201.26,
+      "Z": 233.956,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 166.006866
+    }
+  },
+  {
+    "UnitId": 557, // Smelter, White Arden
+    "Position": {
+      "X": 10581.37,
+      "Y": 13212.5,
+      "Z": 233.768,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -61.00199
+    }
+  },
+  {
+    "UnitId": 559, // Stonemason Workbench, White Arden
+    "Position": {
+      "X": 10583.92,
+      "Y": 13206.92,
+      "Z": 233.744,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 90.00115
+    }
+  },
+  {
+    "UnitId": 561, // Weaving Loom, White Arden
+    "Position": {
+      "X": 10583.14,
+      "Y": 13218.08,
+      "Z": 233.887,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -80.99786
+    }
+  },
+  {
+    "UnitId": 568, // Alchemy Table, Windscour Savannah
+    "Position": {
+      "X": 25948.58,
+      "Y": 6843.74,
+      "Z": 362.32,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -121.0004
+    }
+  },
+  {
+    "UnitId": 520, // Anvil, Windscour Savannah
+    "Position": {
+      "X": 25953.04,
+      "Y": 6873.17,
+      "Z": 361.61,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -82.9996643
+    }
+  },
+  {
+    "UnitId": 520, // Anvil, Windscour Savannah
+    "Position": {
+      "X": 25965.62,
+      "Y": 6869.53,
+      "Z": 361.652,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.000641
+    }
+  },
+  {
+    "UnitId": 532, // Carpentry Workbench, Windscour Savannah
+    "Position": {
+      "X": 25895.41,
+      "Y": 6853.0,
+      "Z": 360.617,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 532, // Carpentry Workbench, Windscour Savannah
+    "Position": {
+      "X": 26266.45,
+      "Y": 6390.19,
+      "Z": 397.933,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 92.99826
+    }
+  },
+  {
+    "UnitId": 522, // Cloth Armor Form, Windscour Savannah
+    "Position": {
+      "X": 25953.39,
+      "Y": 6867.65,
+      "Z": 361.61,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -84.9996948
+    }
+  },
+  {
+    "UnitId": 525, // Cooking Tools, Windscour Savannah
+    "Position": {
+      "X": 25943.02,
+      "Y": 6835.59,
+      "Z": 362.32,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -114.0018
+    }
+  },
+  {
+    "UnitId": 564, // Handicraft Kiln, Windscour Savannah
+    "Position": {
+      "X": 25899.88,
+      "Y": 6839.73,
+      "Z": 360.544,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -168.994644
+    }
+  },
+  {
+    "UnitId": 564, // Handicraft Kiln, Windscour Savannah
+    "Position": {
+      "X": 25964.67,
+      "Y": 6874.34,
+      "Z": 361.434,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 48.9990273
+    }
+  },
+  {
+    "UnitId": 1972, // Leather Armor Form, Windscour Savannah
+    "Position": {
+      "X": 25953.27,
+      "Y": 6868.87,
+      "Z": 361.61,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -83.99811
+    }
+  },
+  {
+    "UnitId": 560, // Leather Workbench, Windscour Savannah
+    "Position": {
+      "X": 25960.55,
+      "Y": 6868.79,
+      "Z": 361.521,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -89.0015
+    }
+  },
+  {
+    "UnitId": 560, // Leather Workbench, Windscour Savannah
+    "Position": {
+      "X": 26260.79,
+      "Y": 6382.14,
+      "Z": 397.933,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 92.99826
+    }
+  },
+  {
+    "UnitId": 521, // Plate Armor Form, Windscour Savannah
+    "Position": {
+      "X": 25953.11,
+      "Y": 6870.09,
+      "Z": 361.61,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -82.9996643
+    }
+  },
+  {
+    "UnitId": 558, // Sawmill Station, Windscour Savannah
+    "Position": {
+      "X": 26266.8,
+      "Y": 6386.87,
+      "Z": 397.933,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -85.99981
+    }
+  },
+  {
+    "UnitId": 557, // Smelter, Windscour Savannah
+    "Position": {
+      "X": 25962.21,
+      "Y": 6877.13,
+      "Z": 361.599,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 143.003082
+    }
+  },
+  {
+    "UnitId": 557, // Smelter, Windscour Savannah
+    "Position": {
+      "X": 26262.26,
+      "Y": 6386.79,
+      "Z": 397.933,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 93.99863
+    }
+  },
+  {
+    "UnitId": 559, // Stonemason Workbench, Windscour Savannah
+    "Position": {
+      "X": 25968.11,
+      "Y": 6871.21,
+      "Z": 361.765,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -110.999115
+    }
+  },
+  {
+    "UnitId": 559, // Stonemason Workbench, Windscour Savannah
+    "Position": {
+      "X": 26261.12,
+      "Y": 6389.94,
+      "Z": 397.933,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 94.99809
+    }
+  },
+  {
+    "UnitId": 561, // Weaving Loom, Windscour Savannah
+    "Position": {
+      "X": 25952.63,
+      "Y": 6860.12,
+      "Z": 362.082,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 68.99816
+    }
+  },
+  {
+    "UnitId": 561, // Weaving Loom, Windscour Savannah
+    "Position": {
+      "X": 26262.81,
+      "Y": 6379.96,
+      "Z": 397.88,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 180.0
+    }
   }
 ]
