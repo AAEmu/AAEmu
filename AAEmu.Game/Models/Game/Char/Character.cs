@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Data;
 using System.Drawing;
 
@@ -2160,12 +2160,24 @@ public partial class Character : Unit, ICharacter
                 Thread.Sleep(TimeSpan.FromMilliseconds(timeToDespawn)); // 10 minutes
                 if (token.IsCancellationRequested)
                     return;
-                ParentWorld.SlaveManager.RemoveAndDespawnAllActiveOwnedSlaves(this);
+                HandleDeferredVehicleDespawn(mySlave,
+                    () => ParentWorld.SlaveManager.RemoveAndDespawnAllActiveOwnedSlaves(this));
             }, token);
             mySlave.LeaveTask.Start();
         }
 
         return res;
+    }
+
+    internal void HandleDeferredVehicleDespawn(Slave slave, Action removeVehicle)
+    {
+        // Starting a cinema also schedules this delayed vehicle removal. Only a player who is
+        // still offline should have their carried trade packs released; an online player's
+        // loaded vehicle must keep its cargo (and therefore stay blocked from removal).
+        if (!IsOnline)
+            slave.DropCarriedTradePacks();
+
+        removeVehicle();
     }
 
     /// <summary>

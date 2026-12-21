@@ -1,4 +1,4 @@
-using AAEmu.Commons.Utils.DB;
+﻿using AAEmu.Commons.Utils.DB;
 using AAEmu.Game.Core.Managers;
 using AAEmu.Game.Core.Managers.Id;
 using AAEmu.Game.Core.Managers.UnitManagers;
@@ -26,6 +26,8 @@ namespace AAEmu.Game.Models.Game.Units;
 
 public class Slave : Unit
 {
+    private readonly object _tradePackDropLock = new();
+
     public override UnitTypeFlag TypeFlag { get => UnitTypeFlag.Slave; }
     public override BaseUnitType BaseUnitType => BaseUnitType.Slave;
     public override ModelPostureType ModelPostureType { get => ModelPostureType.TurretState; }
@@ -844,94 +846,97 @@ public class Slave : Unit
     }
 
     /// <summary>
+    /// Drops any trade packs carried by this slave as lootable doodads.
+    /// </summary>
+    public virtual bool DropCarriedTradePacks()
+    {
+        lock (_tradePackDropLock)
+        {
+            var droppedAny = false;
+            foreach (var doodad in AttachedDoodads)
+            {
+                if (doodad.ItemId <= 0)
+                    continue;
+
+                var droppedItem = ItemManager.Instance.GetItemByItemId(doodad.ItemId);
+                if (droppedItem is not Backpack backpackItem)
+                    continue;
+
+                var putDownSkill = SkillManager.Instance.GetSkillTemplate(backpackItem.Template.UseSkillId);
+                foreach (var skillEffect in putDownSkill.Effects)
+                {
+                    if (skillEffect.Template is not PutDownBackpackEffect putDownBackpackEffectTemplate)
+                        continue;
+
+                    var newDoodadId = putDownBackpackEffectTemplate.BackpackDoodadId;
+                    var newDoodad = DoodadManager.Instance.Create(ParentWorld, 0, newDoodadId, null, true);
+                    if (newDoodad == null)
+                    {
+                        Logger.Warn($"Dropped Doodad {newDoodadId}, from BackpackDoodadId could not be created");
+                        break;
+                    }
+                    newDoodad.IsPersistent = true;
+                    newDoodad.Transform = doodad.Transform.CloneDetached();
+                    newDoodad.Transform.Local.Translate(
+                        Random.Shared.NextSingle() * 2f - 1f,
+                        Random.Shared.NextSingle() * 2f - 1f,
+                        0f);
+                    newDoodad.AttachPoint = AttachPointKind.None;
+                    newDoodad.ItemId = droppedItem.Id;
+                    newDoodad.ItemTemplateId = droppedItem.TemplateId;
+                    newDoodad.UccId = droppedItem.UccId;
+                    newDoodad.SetScale(1f);
+                    newDoodad.PlantTime = DateTime.UtcNow;
+                    newDoodad.Faction = FactionManager.Instance.GetFaction(FactionsEnum.Friendly);
+
+                    var floor = ParentWorld.Template.Floor.GetFloor(newDoodad.Transform.World.Position.X, newDoodad.Transform.World.Position.Y, newDoodad.Transform.World.Position.Z, FloorContext.Spawn);
+                    var surface = WorldManager.Instance.GetWorld(doodad.Transform.InstanceId)?.Water?.GetWaterSurface(newDoodad.Transform.World.Position, out _) ?? 0f;
+                    var depth = surface - floor;
+
+                    newDoodad.Transform.Local.SetHeight(depth < 30f ? floor : Math.Max(floor, surface));
+
+                    newDoodad.InitDoodad();
+                    newDoodad.Spawn();
+                    newDoodad.Save();
+
+                    doodad.ItemTemplateId = 0;
+                    doodad.ItemId = 0;
+
+                    var funcs = DoodadManager.Instance.GetDoodadFuncs(doodad.FuncGroupId);
+                    foreach (var phaseFunc in funcs)
+                    {
+                        if (phaseFunc.FuncType == "DoodadFuncRecoverItem")
+                        {
+                            doodad.DoChangePhase(null, phaseFunc.NextPhase);
+                            break;
+                        }
+                    }
+
+                    doodad.Save();
+                    droppedAny = true;
+                }
+            }
+            return droppedAny;
+        }
+    }
+
+    /// <summary>
     /// Destroys (de-spawns) any child doodads and slaves and drops trade packs if present in a random 1m range to the center of the vehicle
     /// </summary>
     private void DestroyAttachedItems()
     {
-        // Destroy Doodads
+        DropCarriedTradePacks();
+
         foreach (var doodad in AttachedDoodads)
         {
-            // Check if the doodad held an item
-            if (doodad.ItemId > 0)
-            {
-                var droppedItem = ItemManager.Instance.GetItemByItemId(doodad.ItemId);
-                // If the held item is a backpack, drop it to the floor
-                if (droppedItem is Backpack backpackItem)
-                {
-                    // Drop Backpack to the floor (spawn doodad)
-                    var putDownSkill = SkillManager.Instance.GetSkillTemplate(backpackItem.Template.UseSkillId);
-                    foreach (var skillEffect in putDownSkill.Effects)
-                    {
-                        if (skillEffect.Template is not PutDownBackpackEffect putDownBackpackEffectTemplate)
-                            continue;
-
-                        var newDoodadId = putDownBackpackEffectTemplate.BackpackDoodadId;
-
-                        // Create the Doodad at location on the floor if it's close to it
-                        var newDoodad = DoodadManager.Instance.Create(ParentWorld, 0, newDoodadId, null, true);
-                        if (newDoodad == null)
-                        {
-                            Logger.Warn($"Dropped Doodad {newDoodadId}, from BackpackDoodadId could not be created");
-                            break;
-                        }
-                        newDoodad.IsPersistent = true;
-                        newDoodad.Transform = doodad.Transform.CloneDetached();
-                        // Add a bit of randomness to the dropped doodad
-                        newDoodad.Transform.Local.Translate(
-                            Random.Shared.NextSingle() * 2f - 1f,
-                            Random.Shared.NextSingle() * 2f - 1f,
-                            0f);
-                        newDoodad.AttachPoint = AttachPointKind.None;
-                        newDoodad.ItemId = droppedItem.Id;
-                        newDoodad.ItemTemplateId = droppedItem.TemplateId;
-                        newDoodad.UccId = droppedItem.UccId; // Not sure if it's needed, but let's copy the Ucc for completeness' sake
-                        newDoodad.SetScale(1f);
-                        newDoodad.PlantTime = DateTime.UtcNow;
-                        newDoodad.Faction = FactionManager.Instance.GetFaction(FactionsEnum.Friendly);
-
-                        var floor = ParentWorld.Template.Floor.GetFloor(newDoodad.Transform.World.Position.X, newDoodad.Transform.World.Position.Y, newDoodad.Transform.World.Position.Z, FloorContext.Spawn);
-                        var surface = WorldManager.Instance.GetWorld(doodad.Transform.InstanceId)?.Water?.GetWaterSurface(newDoodad.Transform.World.Position, out _) ?? 0f;
-                        var depth = surface - floor;
-
-                        // It seems that when the water is deep, drops to the water surface, otherwise, it sinks to the floor
-                        // Requires more testing, possibly a server setting?
-                        newDoodad.Transform.Local.SetHeight(depth < 30f ? floor : Math.Max(floor, surface));
-
-                        // Save new doodad
-                        newDoodad.InitDoodad();
-                        newDoodad.Spawn();
-                        newDoodad.Save();
-
-                        // Remove data from trade pack slot
-                        doodad.ItemTemplateId = 0;
-                        doodad.ItemId = 0;
-
-                        // Hacky way to force move to next phase to reset doodad to default before saving
-                        var funcs = DoodadManager.Instance.GetDoodadFuncs(doodad.FuncGroupId);
-                        foreach (var phaseFunc in funcs)
-                        {
-                            if (phaseFunc.FuncType == "DoodadFuncRecoverItem")
-                            {
-                                doodad.DoChangePhase(null, phaseFunc.NextPhase);
-                                break;
-                            }
-                        }
-
-                        // Save new empty data
-                        doodad.Save();
-                    }
-                }
-            }
             ObjectIdManager.Instance.ReleaseId(doodad.ObjId);
             doodad.IsPersistent = false;
             doodad.Delete();
         }
 
-        // Destroy Slaves
         foreach (var slave in AttachedSlaves)
         {
             ObjectIdManager.Instance.ReleaseId(slave.ObjId);
-            // slave.IsPersistent = false;
             slave.Delete();
         }
     }
