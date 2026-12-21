@@ -388566,5 +388566,16 @@
       "Pitch": 0.0,
       "Yaw": 50.00026
     }
+  },
+  {
+    "UnitId": 8256, // Kratzel's Versatile Workbench, Exeloch
+    "Position": {
+      "X": 22453.58,
+      "Y": 25939.71,
+      "Z": 271.818,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -44.0010033
+    }
   }
 ]
