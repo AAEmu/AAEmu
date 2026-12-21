@@ -2,6 +2,7 @@
 using AAEmu.Commons.Network;
 using AAEmu.Game.Core.Managers.UnitManagers;
 using AAEmu.Game.Core.Managers.World;
+using AAEmu.Game.Models.Game.DoodadObj;
 using AAEmu.Game.Models.Game.Items.Templates;
 using Jitter2.LinearMath;
 
@@ -69,6 +70,30 @@ public class TreasureMap : Item
                 Logger.Error($"Generated treasure map data for chest {chestTemplate?.Id} did not have a valid category for chests ({chestTemplate?.GroupId})");
                 break;
         }
+    }
+
+    /// <summary>
+    /// True when the map has dig coordinates. 0,0 means none were ever set, so the map can never be dug up.
+    /// </summary>
+    public bool HasMapPosition => _mapPositionX != 0 || _mapPositionY != 0;
+
+    /// <summary>
+    /// Gives a map without coordinates the position of a random treasure chest spawner.
+    /// Unlike GenerateTreasureMapData, the grade is left as it is, so a loaded map keeps its stored grade.
+    /// </summary>
+    /// <param name="possibleChests">Treasure chest spawners to pick from</param>
+    /// <returns>True if coordinates were set</returns>
+    public bool SetRandomMapPositionIfMissing(IReadOnlyList<DoodadSpawner> possibleChests)
+    {
+        if (HasMapPosition || possibleChests == null || possibleChests.Count <= 0)
+            return false;
+        var chest = possibleChests[Random.Shared.Next(possibleChests.Count)];
+        if (chest?.Position == null)
+            return false;
+        MapPositionX = chest.Position.X;
+        MapPositionY = chest.Position.Y;
+        IsDirty = true;
+        return true;
     }
 
     public TreasureMap()

@@ -1,12 +1,14 @@
 ﻿using AAEmu.Game.Core.Managers;
 using AAEmu.Game.Core.Managers.Id;
 using AAEmu.Game.Core.Managers.World;
+using AAEmu.Game.Models.Game.DoodadObj;
 using AAEmu.Game.Models.Game.Items;
 using AAEmu.Game.Models.Game.Items.Containers;
 using AAEmu.Game.Models.Game.Items.Procs;
 using AAEmu.Game.Models.Game.Items.Templates;
 using AAEmu.Game.Models.Game.Skills.Templates;
 using AAEmu.Game.Models.Game.Units;
+using AAEmu.Game.Models.Game.World.Transform;
 
 namespace AAEmu.UnitTests.Game.Core.Managers;
 
@@ -1052,6 +1054,71 @@ public class ItemManagerTests
 
         // Assert
         await Assert.That(result.Count).IsEqualTo(1000);
+    }
+
+    #endregion
+
+    #region Treasure Map Loading Tests
+
+    [Test]
+    public async Task GetItemClassForLoading_TreasureMapStoredAsItem_ReturnsTreasureMap()
+    {
+        var template = new TreasureMapTemplate { Id = Item.TreasureMapWithCoordinates };
+
+        var result = ItemManager.GetItemClassForLoading(typeof(Item), template);
+
+        await Assert.That(result).IsEqualTo(typeof(TreasureMap));
+    }
+
+    [Test]
+    public async Task GetItemClassForLoading_PlainItemStoredAsItem_ReturnsItem()
+    {
+        var template = new ItemTemplate { Id = 100 };
+
+        var result = ItemManager.GetItemClassForLoading(typeof(Item), template);
+
+        await Assert.That(result).IsEqualTo(typeof(Item));
+    }
+
+    [Test]
+    public async Task GetItemClassForLoading_TreasureMapStoredAsTreasureMap_ReturnsTreasureMap()
+    {
+        var template = new TreasureMapTemplate { Id = Item.TreasureMapWithCoordinates };
+
+        var result = ItemManager.GetItemClassForLoading(typeof(TreasureMap), template);
+
+        await Assert.That(result).IsEqualTo(typeof(TreasureMap));
+    }
+
+    [Test]
+    public async Task FixTreasureMapsWithoutCoordinates_MapWithoutCoordinates_GetsChestPosition()
+    {
+        var manager = CreateItemManager();
+        var map = new TreasureMap { Id = 1, IsDirty = false };
+        SetPrivateField(manager, "_allItems", new Dictionary<ulong, Item> { { map.Id, map } });
+        var chest = new DoodadSpawner { Position = new WorldSpawnPosition { X = 12000.5f, Y = 15000.25f } };
+
+        var fixedCount = manager.FixTreasureMapsWithoutCoordinates([chest]);
+
+        await Assert.That(fixedCount).IsEqualTo(1);
+        await Assert.That(map.MapPositionX).IsEqualTo(12000.5);
+        await Assert.That(map.MapPositionY).IsEqualTo(15000.25);
+        await Assert.That(map.IsDirty).IsTrue();
+    }
+
+    [Test]
+    public async Task FixTreasureMapsWithoutCoordinates_MapWithCoordinates_KeepsPosition()
+    {
+        var manager = CreateItemManager();
+        var map = new TreasureMap { Id = 1, MapPositionX = 100, MapPositionY = 200, IsDirty = false };
+        SetPrivateField(manager, "_allItems", new Dictionary<ulong, Item> { { map.Id, map } });
+        var chest = new DoodadSpawner { Position = new WorldSpawnPosition { X = 12000.5f, Y = 15000.25f } };
+
+        var fixedCount = manager.FixTreasureMapsWithoutCoordinates([chest]);
+
+        await Assert.That(fixedCount).IsEqualTo(0);
+        await Assert.That(map.MapPositionX).IsEqualTo(100.0);
+        await Assert.That(map.IsDirty).IsFalse();
     }
 
     #endregion
