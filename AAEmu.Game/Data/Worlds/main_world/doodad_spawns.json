@@ -134076,6 +134076,17 @@
     }
   },
   {
+    "UnitId": 1877, // Dungeon Cobweb, cave under Ronbann Castle (burn with a torch, skill 12477)
+    "Position": {
+      "X": 12840.64,
+      "Y": 16329.32,
+      "Z": 372.8019,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
     "UnitId": 1878,
     "Position": {
       "X": 12844.746,
