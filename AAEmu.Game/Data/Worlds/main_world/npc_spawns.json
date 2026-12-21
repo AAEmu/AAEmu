@@ -213025,6 +213025,7 @@
     },
     {
         "UnitId": 10609,
+        "NpcSpawnerIds": [ 67181 ], // spawned by burning Kisara's Coffin (skill 17473, quest 4220)
         "Position": {
             "X": 9952.837,
             "Y": 12261.867,
