@@ -13,13 +13,15 @@ using AAEmu.Game.Models.Game.DoodadObj.Templates;
 using AAEmu.Game.Models.Game.Items;
 using AAEmu.Game.Models.Game.Items.Containers;
 using AAEmu.Game.Models.Game.Items.Templates;
+using AAEmu.Game.Utils;
 using AAEmu.UnitTests.Utils.Mocks;
 
 namespace AAEmu.UnitTests.Utils;
 
 /// <summary>
 /// Installs an empty ItemManager, ItemGameData, DoodadManager and QuestManager as the singletons, so tests can create characters
-/// with a working Inventory and register items by id. Dispose restores the previous singletons.
+/// with a working Inventory and register items by id. Item containers get their ids from an in-memory ContainerIdManager that
+/// never reads the database. Dispose restores the previous singletons.
 /// Tests using this must be [NotInParallel].
 /// </summary>
 public sealed class ItemTestScope : IDisposable
@@ -28,11 +30,14 @@ public sealed class ItemTestScope : IDisposable
     private static readonly FieldInfo s_doodadInstance = InstanceField<DoodadManager>();
     private static readonly FieldInfo s_questInstance = InstanceField<QuestManager>();
     private static readonly FieldInfo s_itemGameDataInstance = InstanceField<ItemGameData>();
+    private static readonly FieldInfo s_containerIdInstance =
+        typeof(ContainerIdManager).GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic)!;
 
     private readonly object _previousItemManager;
     private readonly object _previousDoodadManager;
     private readonly object _previousQuestManager;
     private readonly object _previousItemGameData;
+    private readonly object _previousContainerIdManager;
 
     private readonly Dictionary<uint, ItemTemplate> _templates = [];
     private readonly Dictionary<ulong, Item> _allItems = [];
@@ -48,8 +53,14 @@ public sealed class ItemTestScope : IDisposable
         _previousDoodadManager = s_doodadInstance.GetValue(null);
         _previousQuestManager = s_questInstance.GetValue(null);
         _previousItemGameData = s_itemGameDataInstance.GetValue(null);
+        _previousContainerIdManager = s_containerIdInstance.GetValue(null);
 
-        ContainerIdManager.Instance.Initialize();
+        // A ContainerIdManager with no tables to read, so Initialize() starts from an empty id set without opening MySQL
+        var containerIdManager = new ContainerIdManager();
+        typeof(IdManager).GetField("_objTables", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .SetValue(containerIdManager, new string[0, 0]);
+        containerIdManager.Initialize();
+        s_containerIdInstance.SetValue(null, containerIdManager);
 
         ItemManager = new ItemManager(
             Mock.Of<ISkillManager>().Object,
@@ -86,6 +97,7 @@ public sealed class ItemTestScope : IDisposable
         s_doodadInstance.SetValue(null, _previousDoodadManager);
         s_questInstance.SetValue(null, _previousQuestManager);
         s_itemGameDataInstance.SetValue(null, _previousItemGameData);
+        s_containerIdInstance.SetValue(null, _previousContainerIdManager);
     }
 
     /// <summary>
