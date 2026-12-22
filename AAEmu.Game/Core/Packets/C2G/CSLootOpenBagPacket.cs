@@ -67,8 +67,9 @@ public class CSLootOpenBagPacket() : GamePacket(CSOffsets.CSLootOpenBagPacket, 1
             // Other loot-driven doodads (e.g. ship debris with DoodadFuncLootItem/LootPack/Cutdowning):
             // legacy path is fine.
             doodad.Use(Connection.ActiveChar, 0);
-            // For one-shot loot doodads, remove object when it transitions out of loot-capable funcs.
-            if (!IsFuncDrivenLootDoodad(doodad))
+            // Removing a looted doodad is up to its data (DoodadFuncFinal or a NextPhase of -1). Only remove it here
+            // when the loot left it in a phase that has nothing to run, as nothing else would ever remove it.
+            if (ShouldRemoveAfterFuncDrivenLoot(doodad))
                 TaskManager.Instance.Schedule(new DoodadDeleteTask(doodad));
             return true;
         }
@@ -79,5 +80,15 @@ public class CSLootOpenBagPacket() : GamePacket(CSOffsets.CSLootOpenBagPacket, 1
             return;
 
         lootOwner?.LootingContainer.OpenBag(Connection.ActiveChar, object2, lootAll);
+    }
+
+    /// <summary>
+    /// Returns true when a doodad looted through Doodad.Use() is left in a phase without funcs and without phase funcs.
+    /// Any other phase keeps the doodad, for example an old pine that goes back to a normal pine, or ship debris
+    /// whose next phase removes it with DoodadFuncFinal.
+    /// </summary>
+    internal static bool ShouldRemoveAfterFuncDrivenLoot(Doodad doodad)
+    {
+        return doodad.CurrentFuncs.Count == 0 && doodad.CurrentPhaseFuncs.Count == 0;
     }
 }
