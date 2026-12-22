@@ -24,11 +24,16 @@ public class DoodadFuncRecoverItem : DoodadFuncTemplate
             if (item != null)
             {
                 // Recoverable doodads, should be referencing an item in a System container, if this is not the case,
-                // that means that it was already picked up by somebody else
-                if (item._holdingContainer?.ContainerType != SlotType.System)
+                // that means that it was already picked up by somebody else (or moved elsewhere). This doodad is then
+                // only a stale link to it, so clear the link without touching the item. Refusing here left a slot or
+                // pack that could never be recovered.
+                // An item that isn't held by any container can't be anywhere else, so it's recovered as usual.
+                if (item._holdingContainer != null && item._holdingContainer.ContainerType != SlotType.System)
                 {
-                    owner.ToNextPhase = false;
-                    character.SendErrorMessage(ErrorMessageType.InteractionRecoverParent); // TODO: Not sure what error I need to put here
+                    Logger.Warn($"DoodadFuncRecoverItem: Doodad {owner.ObjId} (DbId {owner.DbId}) links item {item.Id} which is already in {item._holdingContainer.ContainerType} container {item._holdingContainer.ContainerId} of owner {item.OwnerId}, clearing the link");
+                    owner.ItemId = 0;
+                    owner.ItemTemplateId = 0;
+                    owner.ToNextPhase = true;
                     return;
                 }
 

@@ -292,7 +292,44 @@ public class Inventory
         var sourceContainer = fromItem?._holdingContainer ?? _itemContainers.GetValueOrDefault(fromType);
         var targetContainer = toItem?._holdingContainer ?? _itemContainers.GetValueOrDefault(toType);
 
+        if (!CanMoveDirectly(sourceContainer) || !CanMoveDirectly(targetContainer))
+        {
+            Logger.Warn($"SplitOrMoveItem - {Owner?.Name} tried to move item {fromItemId} from {sourceContainer?.ContainerType} to {targetContainer?.ContainerType}, refused");
+            return false;
+        }
+
         return SplitOrMoveItemEx(taskType, sourceContainer, targetContainer, fromItemId, fromType, fromSlot, toItemId, toType, toSlot, count);
+    }
+
+    /// <summary>
+    /// Items in System (placed packs and furniture), Mail and Auction containers are only moved by their own
+    /// handlers, never by a swap or split requested by the client
+    /// </summary>
+    /// <param name="container"></param>
+    /// <returns></returns>
+    private static bool CanMoveDirectly(ItemContainer container)
+    {
+        return container?.ContainerType is not (SlotType.System or SlotType.Mail or SlotType.Auction);
+    }
+
+    /// <summary>
+    /// Coffer moves pick their containers from the slot types the client sends. Besides the container guard, the items
+    /// named by the client must really sit in those containers, or a client could claim a mail attachment is in its bag
+    /// </summary>
+    /// <param name="sourceContainer"></param>
+    /// <param name="targetContainer"></param>
+    /// <param name="fromItemId"></param>
+    /// <param name="toItemId"></param>
+    /// <returns></returns>
+    private static bool CanMoveCofferItems(ItemContainer sourceContainer, ItemContainer targetContainer, ulong fromItemId, ulong toItemId)
+    {
+        if (!CanMoveDirectly(sourceContainer) || !CanMoveDirectly(targetContainer))
+            return false;
+
+        var fromItem = ItemManager.Instance.GetItemByItemId(fromItemId);
+        var toItem = ItemManager.Instance.GetItemByItemId(toItemId);
+        return (fromItem == null || fromItem._holdingContainer == sourceContainer) &&
+               (toItem == null || toItem._holdingContainer == targetContainer);
     }
 
     public bool SplitOrMoveItemEx(ItemTaskType taskType, ItemContainer sourceContainer, ItemContainer targetContainer, ulong fromItemId, SlotType fromType, byte fromSlot, ulong toItemId, SlotType toType, byte toSlot, int count = 0)
@@ -973,6 +1010,12 @@ public class Inventory
             return false;
         }
 
+        if (!CanMoveCofferItems(sourceContainer, targetContainer, fromItemId, toItemId))
+        {
+            Logger.Warn($"Coffer item move - {Owner?.Name} tried to move item {fromItemId} from {fromSlotType} to {toSlotType}, refused");
+            return false;
+        }
+
         return SplitOrMoveItemEx(ItemTaskType.SwapCofferItems, sourceContainer, targetContainer, fromItemId, fromSlotType, fromSlot,
             toItemId, toSlotType, toSlot);
     }
@@ -999,6 +1042,12 @@ public class Inventory
         if (sourceContainer == null || targetContainer == null)
         {
             Logger.Error("SwapCofferItems, not all of the targetted containers exist");
+            return false;
+        }
+
+        if (!CanMoveCofferItems(sourceContainer, targetContainer, fromItemId, toItemId))
+        {
+            Logger.Warn($"Coffer item move - {Owner?.Name} tried to move item {fromItemId} from {fromSlotType} to {toSlotType}, refused");
             return false;
         }
 
