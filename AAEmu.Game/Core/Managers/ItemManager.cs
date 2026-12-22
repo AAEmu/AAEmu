@@ -8,6 +8,7 @@ using AAEmu.Game.Core.Packets.G2C;
 using AAEmu.Game.GameData;
 using AAEmu.Game.Models.Game.Auction.Templates;
 using AAEmu.Game.Models.Game.Char;
+using AAEmu.Game.Models.Game.DoodadObj;
 using AAEmu.Game.Models.Game.Formulas;
 using AAEmu.Game.Models.Game.Items;
 using AAEmu.Game.Models.Game.Items.Actions;
@@ -1827,6 +1828,8 @@ public class ItemManager(ISkillManager skillManager, IItemIdManager itemIdManage
                         nClass = itemTemplate.ClassType;
                     }
 
+                    nClass = GetItemClassForLoading(nClass, GetTemplate(itemTemplateId));
+
                     Item item;
                     try
                     {
@@ -1927,6 +1930,62 @@ public class ItemManager(ISkillManager skillManager, IItemIdManager itemIdManage
         taskManager.Schedule(itemTimerTask, null, TimeSpan.FromSeconds(1));
 
         _loadedUserItems = true;
+    }
+
+    /// <summary>
+    /// Returns the class to create for an item loaded from the database.
+    /// Treasure maps saved before the TreasureMap class existed are stored as a plain Item,
+    /// which can never be used to dig, so those are loaded as TreasureMap instead.
+    /// </summary>
+    /// <param name="storedClass">Class from the type column of the item</param>
+    /// <param name="template">Template of the item</param>
+    /// <returns>The class to create</returns>
+    internal static Type GetItemClassForLoading(Type storedClass, ItemTemplate template)
+    {
+        if (storedClass == typeof(Item) && template?.ClassType == typeof(TreasureMap))
+            return typeof(TreasureMap);
+        return storedClass;
+    }
+
+    /// <summary>
+    /// Gives every loaded treasure map without coordinates a random treasure chest position, so it can be dug up.
+    /// Needs the main world spawners, so call it after the world is created.
+    /// </summary>
+    public void FixTreasureMapsWithoutCoordinates()
+    {
+        try
+        {
+            var possibleChests = worldManager.GetWorld(WorldManager.DefaultInstanceId)?.SpawnManager?.GetTreasureChestDoodadSpawners();
+            var fixedCount = FixTreasureMapsWithoutCoordinates(possibleChests);
+            if (fixedCount > 0)
+                Logger.Info($"Gave {fixedCount} treasure map(s) without coordinates a new location");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Failed to fix treasure maps without coordinates");
+        }
+    }
+
+    internal int FixTreasureMapsWithoutCoordinates(IReadOnlyList<DoodadSpawner> possibleChests)
+    {
+        if (_allItems == null)
+            return 0;
+        List<TreasureMap> maps;
+        lock (_allItems)
+        {
+            maps = _allItems.Values.OfType<TreasureMap>().Where(m => !m.HasMapPosition).ToList();
+        }
+
+        var fixedCount = 0;
+        foreach (var map in maps)
+        {
+            if (map.SetRandomMapPositionIfMissing(possibleChests))
+                fixedCount++;
+        }
+
+        if (maps.Count > fixedCount)
+            Logger.Warn($"{maps.Count - fixedCount} treasure map(s) still have no coordinates");
+        return fixedCount;
     }
 
     /// <summary>

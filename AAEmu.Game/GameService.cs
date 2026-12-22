@@ -109,6 +109,8 @@ public sealed class GameService : IHostedService, IDisposable
         // Start main_world and other static instances
         WorldManager.Instance.CreateStaticInstances();
         WorldManager.Instance.Initialize();
+        // Needs the main world spawners, so this can't be done while loading the items
+        ItemManager.Instance.FixTreasureMapsWithoutCoordinates();
 
         CharacterManager.Instance.CheckForDeletedCharacters();
         CharacterManager.Instance.StartOnlineTracking();
