@@ -296,24 +296,26 @@ public class MateManager(WorldInstance parentWorldInstance)
     /// <param name="character"></param>
     public void RemoveAndDespawnAllActiveOwnedMates(Character character)
     {
-        if (character == null) return;
-        var markForDeleteObj = new List<uint>();
-        foreach (var mate in GetActiveMates(character.Id))
+        if (character == null || !_activeMates.TryGetValue(character.Id, out var mates))
+            return;
+
+        foreach (var mate in mates)
         {
             foreach (var ati in mate.Passengers)
                 UnMountMate(WorldManager.Instance.GetCharacterByObjId(ati.Value._objId), mate.TlId, ati.Key,
                     AttachUnitReason.SlaveBinding);
 
-            if (mate.OwnerObjId > 0)
-                markForDeleteObj.Add(mate.OwnerObjId);
             mate.Delete();
+        }
+
+        // Remove the character's entry before the identifiers can be reused.
+        _activeMates.Remove(character.Id);
+        foreach (var mate in mates)
+        {
             ObjectIdManager.Instance.ReleaseId(mate.ObjId);
             if (mate.TlId > 0)
                 TlIdManager.Instance.ReleaseId(mate.TlId);
         }
-
-        foreach (var u in markForDeleteObj)
-            _activeMates.Remove(u);
     }
 
     /// <summary>
