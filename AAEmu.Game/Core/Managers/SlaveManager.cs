@@ -306,6 +306,11 @@ public class SlaveManager(WorldInstance parentWorldInstance)
             // TODO: If too far away, don't delete
             Delete(owner, activeSlaveInfo.ObjId, false);
             // return;
+
+            // Delete() refuses while the vehicle still carries trade packs. Summoning anyway would spawn a second
+            // copy that loads the same slot doodads (and pack items) from the database.
+            if (GetSlaveByObjId(activeSlaveInfo.ObjId) != null)
+                return;
         }
 
         if (skillData.ItemId == 0 || skillData.ItemTemplateId == 0)
