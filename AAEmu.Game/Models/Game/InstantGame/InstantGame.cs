@@ -195,9 +195,34 @@ public partial class InstantGame
         DestroyInstantGame();
     }
 
-    private void SendResult()
+    /// <summary>
+    /// Time ran out before a corps won: the corps with the higher score wins, an equal score is a draw
+    /// </summary>
+    private BattlefieldEndingReason SetTimeOverResult()
     {
-        BroadcastPacket(new SCInstantGameEndPacket(_zoneInstanceId, BattlefieldEndingReason.AchievementScore,
+        if (_corps1Result.Score == _corps2Result.Score)
+        {
+            _corps1Result.State = VictoryState.Draw;
+            _corps2Result.State = VictoryState.Draw;
+            return BattlefieldEndingReason.TimeoverDraw;
+        }
+
+        var winner = _corps1Result.Score > _corps2Result.Score ? _corps1Result : _corps2Result;
+        winner.State = VictoryState.Win;
+        return BattlefieldEndingReason.TimeoverCompareScore;
+    }
+
+    /// <summary>
+    /// Sets the final result and sends it to the players
+    /// </summary>
+    internal void SendResult()
+    {
+        // A score win marks the winning corps before it gets here, otherwise the playing time ran out
+        var endingReason = _corps1Result.State == VictoryState.Win || _corps2Result.State == VictoryState.Win
+            ? BattlefieldEndingReason.AchievementScore
+            : SetTimeOverResult();
+
+        BroadcastPacket(new SCInstantGameEndPacket(_zoneInstanceId, endingReason,
             _corps1Result,
             _corps2Result));
     }

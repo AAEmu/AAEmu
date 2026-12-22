@@ -15,7 +15,8 @@ public partial class InstantGame
 
         BroadcastPacket(new SCInstantGameAddPointPacket(_zoneInstanceId, InstantCorps.Corps1, score, result.Score, 0, scorer.Character.Name));
 
-        if (result.Score >= _battlefield.RuleSet.VictoryScore)
+        // A victory_score of 0 means the rule set has no score victory (Drill Camp)
+        if (_battlefield.RuleSet.VictoryScore > 0 && result.Score >= _battlefield.RuleSet.VictoryScore)
         {
             result.State = VictoryState.Win;
             _endGameTokenSource.Cancel();
