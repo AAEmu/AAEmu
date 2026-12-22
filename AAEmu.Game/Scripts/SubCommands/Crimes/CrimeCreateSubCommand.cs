@@ -75,6 +75,6 @@ public class CrimeCreateSubCommand : SubCommandBase
         doodad.PlantTime = DateTime.UtcNow;
         doodad.Spawn();
 
-        character.SendMessage($"Crime Evidence Doodad ObjId:{doodad.ObjId}, Template {unitTemplateId} spawned, Owner: {ownerId}, Victim: {victimId}, Source: {sourceDoodadTemplateId}");
+        messageOutput.SendMessage($"Crime Evidence Doodad ObjId:{doodad.ObjId}, Template {unitTemplateId} spawned, Owner: {ownerId}, Victim: {victimId}, Source: {sourceDoodadTemplateId}");
     }
 }

@@ -47,7 +47,7 @@ public class MoveTo : ICommand
 
         if (args.Length < 1)
         {
-            character.SendMessage("[MoveTo] /moveto <rec||save filename||go filename||back filename||stop||run||walk>");
+            messageOutput.SendMessage("[MoveTo] /moveto <rec||save filename||go filename||back filename||stop||run||walk>");
             return;
         }
 

@@ -60,7 +60,7 @@ public class SendPacket : ICommand
 
             if (!valid)
             {
-                character.SendMessage("[Packet] " + CommandManager.CommandPrefix + "packet <hex/file path>");
+                messageOutput.SendMessage("[Packet] " + CommandManager.CommandPrefix + "packet <hex/file path>");
                 return;
             }
         }

@@ -326,7 +326,7 @@ public class Nwrite : ICommand
         }
         else
         {
-            character.SendMessage("[Nwrite] I don't know what to do here");
+            messageOutput.SendMessage("[Nwrite] I don't know what to do here");
         }
     }
 }

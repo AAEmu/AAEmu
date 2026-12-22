@@ -32,7 +32,7 @@ public class Rotate : ICommand
     {
         if (character.CurrentTarget != null)
         {
-            character.SendMessage(
+            messageOutput.SendMessage(
                 $"[Rotate] Unit: {character.CurrentTarget.Name}, ObjId: {character.CurrentTarget.ObjId}");
 
             // var Seq = (uint)Rand.Next(0, 10000);

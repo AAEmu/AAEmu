@@ -7,7 +7,7 @@ using AAEmu.Game.Utils.Scripts;
 
 namespace AAEmu.Game.Scripts.Commands;
 
-public class Online : ICommand
+public class Online : ICommand, IServerCommand
 {
     public string[] CommandNames { get; set; } = ["online", "list_online"];
 
@@ -79,5 +79,31 @@ public class Online : ICommand
         {
             CommandManager.SendNormalText(this, messageOutput, $"{characters.Count} players online.");
         }
+    }
+
+    public void Execute(string[] args, IMessageOutput messageOutput)
+    {
+        var characters = WorldManager.Instance.GetAllCharacters().ToList();
+        var filter = args.Length > 0 ? args[0] : null;
+        var names = characters
+            .Where(character => string.IsNullOrEmpty(filter) || filter == "*" ||
+                character.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase))
+            .Take(100)
+            .Select(character => character.Name)
+            .ToList();
+
+        if (args.Length == 0)
+        {
+            CommandManager.SendNormalText(this, messageOutput, $"{characters.Count} players online.");
+            return;
+        }
+
+        if (names.Count > 0)
+            messageOutput.SendMessage(string.Join(", ", names));
+
+        CommandManager.SendNormalText(this, messageOutput,
+            names.Count != characters.Count
+                ? $"Showing {names.Count}/{characters.Count} online players."
+                : $"{characters.Count} players online.");
     }
 }
