@@ -117,6 +117,7 @@ public abstract class NpcAi
 
         Logger.Trace($"Npc {Owner.TemplateId}:{Owner.ObjId} leaving behavior {_currentBehavior?.GetType().Name ?? "none"}, Entering behavior {behavior?.GetType().Name ?? "none"}");
         _currentBehavior?.Exit();
+        Physics.Navigation.NpcNavigation.Reset(Owner);
         _currentBehavior = behavior;
         _currentBehavior?.Enter();
     }
@@ -370,7 +371,11 @@ $"Trying to set Npc {Owner.TemplateId}:{Owner.ObjId} current behavior, but it is
 
     public double GetRealMovementSpeed(double baseMoveSpeed)
     {
-        var speedMul = Owner.CalculateWithBonuses(0, UnitAttribute.MoveSpeedMul) / 1000.0 + 1.0;
+        // Navigation steps consume the caller's complete movement budget exactly once.
+        // Percentage modifiers need the neutral attribute value of 1000.
+        var speedMul = AAEmu.Game.Physics.Navigation.NpcNavigation.Enabled
+            ? Owner.MoveSpeedMul
+            : Owner.CalculateWithBonuses(0, UnitAttribute.MoveSpeedMul) / 1000.0 + 1.0;
         if (Math.Abs(speedMul - 1.0) > double.Epsilon)
             baseMoveSpeed *= speedMul;
 

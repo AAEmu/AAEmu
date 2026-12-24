@@ -145,6 +145,11 @@ public abstract class Behavior
             return SkillResult.CooldownTime;
         }
 
+        if (skill.Template.TargetType == SkillTargetType.Hostile &&
+            !Physics.Navigation.NpcNavigation.CanHit(Ai.Owner, target, skill.Id == 2 ? 3f : skill.Template.MaxRange))
+        {
+            return SkillResult.Obstacle;
+        }
         var targetDist = Ai.Owner.GetDistanceTo(target);
         if (targetDist < skill.Template.MinRange)
         {
@@ -395,8 +400,8 @@ public abstract class Behavior
 
     public void SetWeaponRange(Skill skill, BaseUnit target)
     {
-        var unit = (Unit)target;
-        // Check if target is within range
+        var unit = Ai.Owner;
+        // Weapon reach belongs to the caster.
         var skillRange = Ai.Owner.ApplySkillModifiers(skill, SkillAttribute.Range, skill.Template.MaxRange);
 
         var minRangeCheck = skill.Template.MinRange * 1.0;

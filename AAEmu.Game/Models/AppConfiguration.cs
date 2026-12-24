@@ -16,6 +16,7 @@ public partial class AppConfiguration
         SingletonContainer.ServiceProvider?.GetService<IOptions<AppConfiguration>>()?.Value
         ?? s_default;
 
+    public Physics.Navigation.NpcNavigationConfig NpcNavigation { get; set; } = new();
     public byte Id { get; set; }
     public byte[] AdditionalesId { get; set; } = [];
     public string SecretKey { get; set; }

@@ -57,6 +57,7 @@ public sealed class GameService : IHostedService, IDisposable
         }
 
         ClientFileManager.Initialize();
+        Physics.Navigation.NpcNavigation.Initialize();
         if (ClientFileManager.Sources.Count == 0)
         {
             Logger.Fatal($"Failed up load client files! ({string.Join(", ", AppConfiguration.Instance.ClientData.Sources)})");

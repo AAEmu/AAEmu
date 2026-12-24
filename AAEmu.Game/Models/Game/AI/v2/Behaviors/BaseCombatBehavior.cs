@@ -7,7 +7,10 @@ using AAEmu.Game.Models.Game.AI.v2.Framework;
 using AAEmu.Game.Models.Game.AI.v2.Params;
 using AAEmu.Game.Models.Game.AI.v2.Params.Almighty;
 using AAEmu.Game.Models.Game.Char;
+using AAEmu.Game.Models.Game.Items.Templates;
+using AAEmu.Game.Models.Game.Skills.Templates;
 using AAEmu.Game.Models.Game.Skills;
+using AAEmu.Game.Models.Game.Skills.Static;
 using AAEmu.Game.Models.Game.Skills.SkillControllers;
 using AAEmu.Game.Models.Game.Units;
 using AAEmu.Game.Models.StaticValues;
@@ -31,9 +34,11 @@ public abstract class BaseCombatBehavior : Behavior
     {
         if (Ai?.Owner == null)
             return;
-
         if (Ai.Owner.DisplacedUntil.HasValue && Ai.Owner.DisplacedUntil.Value > DateTime.UtcNow)
+        {
+            Physics.Navigation.NpcNavigation.Reset(Ai.Owner);
             return;
+        }
 
         if (Ai.Owner.Buffs.HasEffectsMatchingCondition(e =>
                 e.Template.Stun
@@ -43,6 +48,7 @@ public abstract class BaseCombatBehavior : Behavior
                 || e.Template.Fastened)
             || Ai.Owner.IsDead)
         {
+            Physics.Navigation.NpcNavigation.Reset(Ai.Owner);
             return;
         }
 
@@ -57,11 +63,15 @@ public abstract class BaseCombatBehavior : Behavior
                 [(uint)SkillConstants.DecreaseMoveSpeed]) ||
             Ai.Owner.Buffs.CheckBuffs(SkillManager.Instance.GetBuffsByTagId((uint)SkillConstants.Snare)))
         {
+            Physics.Navigation.NpcNavigation.Reset(Ai.Owner);
             return;
         }
 
         if ((Ai.Owner.ActiveSkillController?.State ?? SkillController.SCState.Ended) == SkillController.SCState.Running)
+        {
+            Physics.Navigation.NpcNavigation.Reset(Ai.Owner);
             return;
+        }
 
         var speed = Ai.GetRealMovementSpeed(Ai.Owner.BaseMoveSpeed);
         var moveFlags = Ai.GetRealMovementFlags(speed);
@@ -142,7 +152,14 @@ public abstract class BaseCombatBehavior : Behavior
             range -= 1f; // Fix that ID=7927, Plateau Earth Elemental can hit with a melee attack
         }
 
+        var baseSkill = SkillManager.Instance.GetSkillTemplate((uint)Ai.Owner.Template.BaseSkillId);
         var distanceToTarget = Ai.Owner.GetDistanceTo(target, true);
+        // Re-evaluate the fallback and ready attacks, never the previous skill's cache.
+        var physicalRange = GetNavigationChaseRange(baseSkill, distanceToTarget, Ai.Owner.GetDistanceTo(target));
+        if (Physics.Navigation.NpcNavigation.TryChase(Ai.Owner, target, (float)speed, moveFlags, physicalRange))
+        {
+            return;
+        }
 
         if (AppConfiguration.Instance.World.GeoDataMode && target != null)
         {
@@ -227,10 +244,81 @@ public abstract class BaseCombatBehavior : Behavior
         }
     }
 
+    internal float GetNavigationChaseRange(SkillTemplate baseSkill, float targetDistance, float horizontalDistance)
+    {
+        var reach = GetNavigationAttackRange(baseSkill);
+        var candidates = new HashSet<uint>();
+        if (_skillQueue != null && _skillQueue.TryPeek(out var next))
+        {
+            candidates.Add(next.SkillId);
+        }
+        else if (Ai.Owner.Template.Skills.TryGetValue(SkillUseConditionKind.InCombat, out var skills))
+        {
+            candidates.UnionWith(skills.Select(s => s.SkillId));
+        }
+
+        foreach (var id in candidates)
+        {
+            if (Ai.Owner.Cooldowns.CheckCooldown(id))
+            {
+                continue;
+            }
+
+            var skill = SkillManager.Instance.GetSkillTemplate(id);
+            if (skill == null || skill.SourceDead || skill.TargetType != SkillTargetType.Hostile)
+            {
+                continue;
+            }
+
+            var attackRange = GetNavigationAttackRange(skill);
+            var minimumRange = (float)skill.MinRange;
+            if (skill.WeaponSlotForRangeId > 0)
+            {
+                var weapon = Ai.Owner.Equipment.GetItemBySlot(skill.WeaponSlotForRangeId)?.Template as WeaponTemplate;
+                minimumRange = Math.Max(minimumRange, weapon?.HoldableTemplate?.MinRange ?? 0f);
+            }
+
+            // Only a ready attack that can reach the current target may stop
+            // pursuit early. Minimum-range dead zones still require the fallback.
+            if (horizontalDistance >= minimumRange && targetDistance <= attackRange)
+            {
+                reach = Math.Max(reach, attackRange);
+            }
+        }
+
+        return reach;
+    }
+
+    internal float GetNavigationAttackRange(SkillTemplate skill)
+    {
+        if (skill == null)
+        {
+            return 3f;
+        }
+
+        var reach = (float)skill.MaxRange;
+        if (skill.WeaponSlotForRangeId > 0)
+        {
+            var weapon = Ai.Owner.Equipment.GetItemBySlot(skill.WeaponSlotForRangeId)?.Template as WeaponTemplate;
+            reach = Math.Min(reach, weapon?.HoldableTemplate?.MaxRange ?? 3f);
+        }
+
+        // Match UseSkill's melee cap rather than skill 2's broad template range.
+        return skill.Id == 2 ? Math.Clamp(reach, 0, 3f) : Math.Max(0, reach);
+    }
+
     protected bool CanUseSkill
     {
         get
         {
+            if (Physics.Navigation.NpcNavigation.Enabled && Ai.GetCurrentBehavior() != this)
+            {
+                return false;
+            }
+            if (Ai.Owner.Navigation.IsImmune(Ai.Owner.CurrentTarget?.ObjId ?? 0))
+            {
+                return false;
+            }
             if (IsUsingSkill)
                 return false;
             if ((Ai.Owner?.ActiveSkillController?.State ?? SkillController.SCState.Ended) == SkillController.SCState.Running)

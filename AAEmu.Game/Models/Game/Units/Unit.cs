@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 
 using AAEmu.Commons.Network;
 using AAEmu.Game.Core.Managers;
@@ -333,6 +333,10 @@ public class Unit : BaseUnit, IUnit
     /// <param name="killReason"></param>
     public virtual void ReduceCurrentHp(BaseUnit attacker, int value, KillReason killReason = KillReason.Damage)
     {
+        if (this is NPChar.Npc npc && npc.Navigation.IsImmune(npc.CurrentTarget?.ObjId ?? 0))
+        {
+            return;
+        }
         if (Hp <= 0)
             return;
 

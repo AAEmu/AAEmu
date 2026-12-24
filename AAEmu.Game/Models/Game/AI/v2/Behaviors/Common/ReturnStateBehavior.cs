@@ -46,7 +46,7 @@ public class ReturnStateBehavior : BaseCombatBehavior
         //if (alwaysTeleportOnReturn)
         if (Ai.Param is { AlwaysTeleportOnReturn: true })
         {
-            OnCompletedReturn();
+            CompleteReturn();
             return;
         }
 
@@ -69,7 +69,10 @@ public class ReturnStateBehavior : BaseCombatBehavior
         var moveSpeed = Ai.GetRealMovementSpeed(Ai.Owner.BaseMoveSpeed);
         var moveFlags = Ai.GetRealMovementFlags(moveSpeed);
         moveSpeed *= delta.Milliseconds / 1000.0;
-        Ai.Owner.MoveTowards(Ai.IdlePosition, (float)moveSpeed, moveFlags);
+        if (!Physics.Navigation.NpcNavigation.TryWalk(Ai.Owner, Ai.IdlePosition, (float)moveSpeed, moveFlags))
+        {
+            Ai.Owner.MoveTowards(Ai.IdlePosition, (float)moveSpeed, moveFlags);
+        }
 
         var distanceToIdle = MathUtil.CalculateDistance(Ai.IdlePosition, Ai.Owner.Transform.World.Position);
         if (distanceToIdle < 1.0f)
@@ -79,16 +82,15 @@ public class ReturnStateBehavior : BaseCombatBehavior
         }
 
         if (DateTime.UtcNow > _timeoutTime)
-            OnCompletedReturn();
+            CompleteReturn();
     }
 
-    private void OnCompletedReturn()
+    internal void CompleteReturn()
     {
         var distanceToIdle = MathUtil.CalculateDistance(Ai.IdlePosition, Ai.Owner.Transform.World.Position);
         if (distanceToIdle > 2 * 2)
         {
-            Ai.Owner.MoveTowards(Ai.IdlePosition, 1000000.0f);
-            Ai.Owner.StopMovement();
+            Ai.Owner.TeleportTo(Ai.IdlePosition);
         }
 
         OnCompletedReturnNoTeleport();
