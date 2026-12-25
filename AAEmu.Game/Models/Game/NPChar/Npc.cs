@@ -82,6 +82,8 @@ public partial class Npc : Unit
         }
     }
 
+    public Physics.Navigation.NpcNavigationState Navigation { get; } = new();
+
     public bool CanFly { get; set; } // TODO: mark NPCs that can fly so that they don't land on the ground when calculating the Z height
 
     public override float BaseMoveSpeed
@@ -1163,7 +1165,10 @@ public partial class Npc : Unit
         if (DisplacedUntil.HasValue && DisplacedUntil.Value > DateTime.UtcNow)
             return false;
 
-        distance *= Ai.Owner.MoveSpeedMul; // Apply speed modifier
+        if (!Physics.Navigation.NpcNavigation.Enabled)
+        {
+            distance *= Ai.Owner.MoveSpeedMul; // Legacy callers apply their own modifier.
+        }
         if (distance < 0.01f)
             return false;
 
@@ -1219,6 +1224,15 @@ public partial class Npc : Unit
         var targetPositionZ = useLerpedZ
             ? newZ
             : WorldManager.Instance.GetReferenceHeight(Ai, newX, newY, newZ, Transform.ZoneId);
+        if (Physics.Navigation.NpcNavigation.TryStep(this, new JVector(newX, newY, targetPositionZ), travelDist, out var checkedPosition))
+        {
+            if ((checkedPosition - Transform.World.Position).Length() < 0.005f)
+            {
+                StopMovement();
+                return false;
+            }
+            (newX, newY, targetPositionZ) = (checkedPosition.X, checkedPosition.Y, checkedPosition.Z);
+        }
         Transform.Local.SetPosition(newX, newY, targetPositionZ);
 
         var angle = MathUtil.CalculateAngleFrom(Transform.Local.Position, other);
@@ -1250,6 +1264,22 @@ public partial class Npc : Unit
         //SetPosition(Position);
         BroadcastPacket(new SCOneUnitMovementPacket(ObjId, moveType), false);
         return false;
+    }
+
+    /// <summary>Relocates the NPC directly to a server-selected position in its current frame.</summary>
+    /// <remarks>Return-home teleports bypass movement restrictions and collision path checks.</remarks>
+    public void TeleportTo(JVector destination)
+    {
+        if (!float.IsFinite(destination.X) || !float.IsFinite(destination.Y) || !float.IsFinite(destination.Z))
+        {
+            throw new ArgumentOutOfRangeException(nameof(destination));
+        }
+
+        var oldPosition = Transform.Local.ClonePosition();
+        Physics.Navigation.NpcNavigation.Reset(this);
+        Transform.Local.SetPosition(destination);
+        CheckMovedPosition(oldPosition);
+        StopMovement();
     }
 
     public void LookTowards(JVector other, byte flags = 4)
@@ -1326,6 +1356,10 @@ public partial class Npc : Unit
 
     public void SetTarget(Unit other)
     {
+        if (CurrentTarget?.ObjId != other?.ObjId)
+        {
+            Physics.Navigation.NpcNavigation.Reset(this);
+        }
         CurrentTarget = other;
         BroadcastPacket(new SCTargetChangedPacket(ObjId, other?.ObjId ?? 0), true);
         Ai.AlreadyTargeted = other != null;
@@ -1333,6 +1367,11 @@ public partial class Npc : Unit
 
     public void FindPath(Unit abuser)
     {
+        if (Physics.Navigation.NpcNavigation.Enabled && !CanFly && Transform.Parent == null &&
+            abuser != null && (abuser.Transform.World.Position - Transform.World.Position).Length() <= 40)
+        {
+            return;
+        }
         Ai.PathNode.StartPointPos = new JVector(Ai.Owner.Transform.World.Position.X, Ai.Owner.Transform.World.Position.Y, Ai.Owner.Transform.World.Position.Z);
         Ai.PathNode.EndPointPos = new JVector(abuser.Transform.World.Position.X, abuser.Transform.World.Position.Y, abuser.Transform.World.Position.Z);
 

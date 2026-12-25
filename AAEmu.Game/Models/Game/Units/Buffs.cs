@@ -77,6 +77,10 @@ public class Buffs : IBuffs
 
     public bool CheckDamageImmune(DamageType damageType)
     {
+        if (GetOwner() is Npc npc && npc.Navigation.IsImmune(npc.CurrentTarget?.ObjId ?? 0))
+        {
+            return true;
+        }
         // Create a copy of the list of effects to avoid changing the list while iterating
         IEnumerable<Buff> effects;
         lock (_lock)
